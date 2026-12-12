@@ -79,7 +79,6 @@
        `clip` (unlike `hidden`) does not create a scroll container, so sticky stays intact. */
     overflow-x: hidden;
     overflow-x: clip;
-    overscroll-behavior-y: none;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
     scrollbar-width: none;

@@ -37,7 +37,17 @@ export function SyncGlobalHud() {
 
   const isHomePage = activePage === 'home';
   const isLoaded = useAppStore((state) => state.isLoaded);
-  const isOdysseyStage1 = activePage === 'odyssey' && !odysseyStage2;
+  const odysseyUnlockedBefore =
+    typeof window !== 'undefined' &&
+    (() => {
+      try {
+        return window.localStorage.getItem('sync26_odyssey_hud_unlocked') === '1';
+      } catch {
+        return false;
+      }
+    })();
+  const isOdysseyStage1 = activePage === 'odyssey' && !odysseyStage2 && !odysseyUnlockedBefore;
+  const reticleTouchStartXRef = useRef<number | null>(null);
 
   const topHudRef = useRef<HTMLElement>(null);
   const leftHudRef = useRef<HTMLElement>(null);
@@ -110,20 +120,61 @@ export function SyncGlobalHud() {
     return () => window.removeEventListener('keydown', onKey);
   }, [isSidebarOpen, setIsSidebarOpen]);
 
-  // Ensure Home HUD (top bar + left rail) is available right after the logo preloader animation finishes
+  // Persist Odyssey HUD unlock once Stage 2 is reached so subsequent visits keep HUD visible
   useEffect(() => {
-    if (!isHomePage || !isLoaded) return;
-    const topHud = topHudRef.current;
-    const leftHud = leftHudRef.current;
-    if (!topHud || !leftHud) return;
-    topHud.style.transform = 'translate3d(0, 0, 0)';
-    topHud.style.opacity = '1';
-    topHud.style.visibility = 'visible';
-    topHud.style.pointerEvents = 'auto';
-    leftHud.style.transform = 'translate3d(0, 0, 0)';
-    leftHud.style.opacity = '1';
-    leftHud.style.visibility = 'visible';
-    leftHud.style.pointerEvents = 'auto';
+    if (activePage === 'odyssey' && odysseyStage2) {
+      try {
+        window.localStorage.setItem('sync26_odyssey_hud_unlocked', '1');
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  }, [activePage, odysseyStage2]);
+
+  // Home HUD: stay hidden on very first visit until user scrolls down to Sri Lanka's section;
+  // once unlocked, keep it visible even on the logo/video intro across all future visits/reloads.
+  useEffect(() => {
+    if (!isHomePage) return;
+
+    const unlockHomeHud = () => {
+      try {
+        window.localStorage.setItem('sync26_hud_unlocked', '1');
+      } catch {
+        // Ignore storage errors
+      }
+    };
+
+    const onHomeScroll = () => {
+      if (window.scrollY > window.innerHeight * 0.35) {
+        unlockHomeHud();
+      }
+    };
+
+    window.addEventListener('scroll', onHomeScroll, { passive: true });
+
+    let alreadyUnlocked = false;
+    try {
+      alreadyUnlocked = window.localStorage.getItem('sync26_hud_unlocked') === '1';
+    } catch {
+      alreadyUnlocked = false;
+    }
+
+    if (isLoaded && alreadyUnlocked) {
+      const topHud = topHudRef.current;
+      const leftHud = leftHudRef.current;
+      if (topHud && leftHud) {
+        topHud.style.transform = 'translate3d(0, 0, 0)';
+        topHud.style.opacity = '1';
+        topHud.style.visibility = 'visible';
+        topHud.style.pointerEvents = 'auto';
+        leftHud.style.transform = 'translate3d(0, 0, 0)';
+        leftHud.style.opacity = '1';
+        leftHud.style.visibility = 'visible';
+        leftHud.style.pointerEvents = 'auto';
+      }
+    }
+
+    return () => window.removeEventListener('scroll', onHomeScroll);
   }, [isHomePage, isLoaded]);
 
   // Manage HUD visibility & shutter-footer exit on subpages (Home is driven by experienceEngine.ts)
@@ -314,7 +365,24 @@ export function SyncGlobalHud() {
           id="left-hud-reticle"
           ref={hudLogoRef}
           onClick={triggerHudLogoGlitch}
-          className="hud-glitch-logo pointer-events-auto select-none w-5 md:w-10"
+          onTouchStart={(e) => {
+            if (e.touches.length === 1) {
+              reticleTouchStartXRef.current = e.touches[0].clientX;
+            }
+          }}
+          onTouchMove={(e) => {
+            if (reticleTouchStartXRef.current !== null && e.touches.length === 1) {
+              const dx = e.touches[0].clientX - reticleTouchStartXRef.current;
+              if (dx > 20) {
+                reticleTouchStartXRef.current = null;
+                setIsSidebarOpen(true);
+              }
+            }
+          }}
+          onTouchEnd={() => {
+            reticleTouchStartXRef.current = null;
+          }}
+          className="hud-glitch-logo pointer-events-auto select-none touch-none w-5 md:w-10"
           style={{ '--hud-logo-url': `url("${mediaUrl('hud-glitch-logo')}")` } as CSSProperties}
         >
           <img
