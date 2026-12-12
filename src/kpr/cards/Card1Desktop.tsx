@@ -149,8 +149,9 @@ export function Card1Desktop() {
       }
     }
 
-    // Observe #scene-1 data-active to kill Web Audio the instant the user leaves Card 1
+    // Observe #scene-1 attributes so audio shuts off AND offscreen rAF stops immediately when leaving Card 1
     let observer: MutationObserver | null = null;
+    let wakeEnvLoop: (() => void) | null = null;
     if (sceneEl) {
       observer = new MutationObserver(() => {
         if (!isCardActive()) {
@@ -158,12 +159,19 @@ export function Card1Desktop() {
         } else {
           restoreAudio();
         }
+        if (isCardVisible()) {
+          wakeEnvLoop?.();
+        }
       });
-      observer.observe(sceneEl, { attributes: true, attributeFilter: ['data-active'] });
+      observer.observe(sceneEl, { attributes: true, attributeFilter: ['data-active', 'data-visible', 'class', 'style'] });
     }
 
     const onVisibilityChange = () => {
-      if (document.hidden) killAudio();
+      if (document.hidden) {
+        killAudio();
+      } else if (isCardVisible()) {
+        wakeEnvLoop?.();
+      }
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
 
@@ -207,9 +215,8 @@ export function Card1Desktop() {
 
     let envRafId = 0;
     const updateEnvironment = (time: number) => {
-      if (disposed) return;
-
-      if (isCardVisible()) {
+      envRafId = 0;
+      if (disposed || !isCardVisible()) return;
         const rawMotion = sceneEl ? parseFloat(sceneEl.dataset.motion ?? '1') : 1;
         const motionP = Number.isFinite(rawMotion) ? Math.max(0, Math.min(1, rawMotion)) : 1;
         const rawSpores = sceneEl ? parseFloat(sceneEl.dataset.spores ?? '1') : 1;
@@ -279,11 +286,16 @@ export function Card1Desktop() {
             atmoCtx.fill();
           }
         }
+      if (!disposed && isCardVisible()) {
+        envRafId = window.requestAnimationFrame(updateEnvironment);
       }
-
-      envRafId = window.requestAnimationFrame(updateEnvironment);
     };
-    envRafId = window.requestAnimationFrame(updateEnvironment);
+    wakeEnvLoop = () => {
+      if (!disposed && !envRafId && isCardVisible()) {
+        envRafId = window.requestAnimationFrame(updateEnvironment);
+      }
+    };
+    wakeEnvLoop();
 
     function setOsdTextWithMatrixScramble(targetText: string) {
       activeChannelName = targetText;

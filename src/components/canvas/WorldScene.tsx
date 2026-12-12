@@ -133,9 +133,8 @@ export function WorldScene() {
     }
 
     // Rotate each particle orbit ring around its tilted axis (accelerates when holding mouse)
-    // Hide the outermost particle ring on mobile Registrations so it doesn't crowd the compact orbit cards
-    const hideOutermostRing =
-      activePage === 'registrations' && typeof window !== 'undefined' && window.innerWidth < 1024;
+    // Hide the outermost particle ring on Registrations so it doesn't crowd the orbit cards
+    const hideOutermostRing = activePage === 'registrations';
     const speedMultiplier = isHolding ? 2.4 : 1.0;
     ORBIT_CONFIGS.forEach((cfg, idx) => {
       const ring = orbitRefs.current[idx];

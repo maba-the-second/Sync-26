@@ -500,7 +500,10 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
     const onResize = () => {
       vw = Math.max(1, window.innerWidth);
       vh = Math.max(1, window.innerHeight);
-      ratio = profile.isMobile ? 1 : profile.maxDpr;
+      // Reduced internal render resolution (CSS stretches the canvas); glyph cells scale with ratio so the look is unchanged
+      ratio = profile.isMobile
+        ? profile.perfTier === 'high' ? 1 : 0.8
+        : profile.perfTier === 'high' ? Math.min(profile.maxDpr, 1.25) : 1;
       canvas.width = Math.round(vw * ratio);
       canvas.height = Math.round(vh * ratio);
       const ds = profile.asciiDownscale;
@@ -558,7 +561,9 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
 
     const render = (now: number) => {
       if (disposed || destroyed) return;
-      if (profile.isMobile && now - last < 33) {
+      // Cap the 5-pass ASCII pipeline: 30fps on mobile, 40fps on non-high desktops, skip entirely when tab hidden
+      const minFrameMs = profile.isMobile ? 33 : profile.perfTier === 'high' ? 0 : 25;
+      if (document.hidden || (minFrameMs && now - last < minFrameMs)) {
         raf = requestAnimationFrame(render);
         return;
       }
@@ -1402,11 +1407,13 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
     const resize = () => {
       w = Math.max(1, window.innerWidth);
       h = Math.max(1, window.innerHeight);
-      dpr = profile.maxDpr;
+      dpr = profile.perfTier === 'high' ? Math.min(profile.maxDpr, 1.5) : 1;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
     };
     resize();
+    const dotMinFrameMs = profile.perfTier === 'high' && !profile.isMobile ? 0 : 33;
+    let lastDotDraw = 0;
     window.addEventListener('resize', resize, { passive: true });
     cleanups.push(() => {
       done = true;
@@ -1458,6 +1465,12 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
 
     const tick = (now: number) => {
       if (done || destroyed) return;
+      // Dot-matrix counter capped at 30fps on mobile / non-high GPUs (all motion is time-based, so pacing is unchanged)
+      if (dotMinFrameMs && now - lastDotDraw < dotMinFrameMs) {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+      lastDotDraw = now;
       const dt = Math.min(0.05, (now - lastT) / 1000);
       lastT = now;
       const t = (now - startT) / 1000;
@@ -1578,6 +1591,7 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
   let allowNativeVideoPlay = false;
   let allowForwardScrubPlay = false;
   let lastVideoSeekMs = 0;
+  let seekFramePending = false;
 
   function stopForwardScrubPlay() {
     if (!allowForwardScrubPlay) return;
@@ -1665,13 +1679,19 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
     if (heroVideo.seeking) return;
 
     const nowMs = performance.now();
-    const minSeekIntervalMs = profile.isMobile ? 55 : 40;
+    // Never queue a new seek until the previous seek's frame has actually been decoded & presented
+    if (seekFramePending && nowMs - lastVideoSeekMs < 250) return;
+    seekFramePending = false;
+    const minSeekIntervalMs = profile.isMobile
+      ? profile.perfTier === 'high' ? 55 : 80
+      : profile.perfTier === 'high' ? 40 : profile.perfTier === 'balanced' ? 55 : 80;
     if (nowMs - lastVideoSeekMs < minSeekIntervalMs) return;
 
     const seekDeadband = profile.isMobile ? 0.05 : 0.038;
     const seekDiff = Math.abs(heroVideo.currentTime - videoCurrent);
     if (seekDiff > seekDeadband) {
       lastVideoSeekMs = nowMs;
+      seekFramePending = true;
       try {
         if (seekDiff > 0.18 && typeof heroVideo.fastSeek === 'function') {
           heroVideo.fastSeek(videoCurrent);
@@ -1679,6 +1699,19 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
           heroVideo.currentTime = videoCurrent;
         }
       } catch {}
+    }
+  });
+  // Clear the seek gate once the seeked frame is presented (requestVideoFrameCallback), or on 'seeked' as a fallback
+  listen(heroVideo, 'seeked', () => {
+    const v = heroVideo as HTMLVideoElement & {
+      requestVideoFrameCallback?: (cb: () => void) => number;
+    };
+    if (typeof v.requestVideoFrameCallback === 'function') {
+      v.requestVideoFrameCallback(() => {
+        seekFramePending = false;
+      });
+    } else {
+      seekFramePending = false;
     }
   });
   listen(window, 'pointerdown', primeVideo, { once: true, passive: true });
@@ -3133,9 +3166,7 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
     const rotX = -P.y * (isMobileGyro ? 9.0 : 5.5);
     const rotZ = P.x * P.y * (isMobileGyro ? 2.8 : 1.8);
     layerBottom.style.transform = `translate3d(${(-P.x * botShiftX).toFixed(2)}px,${(-P.y * botShiftY).toFixed(2)}px,${(-12 - rad * (isMobileGyro ? 14 : 8)).toFixed(2)}px) rotateX(${(rotX * 0.5).toFixed(3)}deg) rotateY(${(rotY * 0.5).toFixed(3)}deg) rotateZ(${(-rotZ * 0.5).toFixed(3)}deg) scale(${botScale})`;
-    layerBottom.style.filter = `brightness(${(0.95 + (1 - rad * 0.08) * 0.05).toFixed(3)}) contrast(1.02)`;
     layerTop.style.transform = `translate3d(${(-P.x * topShiftX).toFixed(2)}px,${(-P.y * topShiftY).toFixed(2)}px,${(16 + rad * (isMobileGyro ? 28 : 18)).toFixed(2)}px) rotateX(${rotX.toFixed(3)}deg) rotateY(${rotY.toFixed(3)}deg) rotateZ(${rotZ.toFixed(3)}deg) scale(${topScale})`;
-    layerTop.style.filter = `drop-shadow(${(-P.x * (isMobileGyro ? 38 : 26)).toFixed(1)}px ${(-P.y * (isMobileGyro ? 34 : 26) + 12).toFixed(1)}px ${isMobileGyro ? 28 : 22}px rgba(0,0,0,.68))`;
     const lx = (50 + P.x * (isMobileGyro ? 58 : 42)).toFixed(1), ly = (50 + P.y * (isMobileGyro ? 54 : 42)).toFixed(1);
     lightGlow.style.background = `radial-gradient(circle 340px at ${lx}% ${ly}%,rgba(255,248,235,${isMobileGyro ? '.30' : '.22'}),rgba(255,255,255,.05) 45%,rgba(0,0,0,.32) 100%)`;
     lightGlow.style.opacity = Math.min(isMobileGyro ? 0.62 : 0.45, (isMobileGyro ? 0.36 : 0.3) + speed * 1.8).toFixed(2);
@@ -3372,15 +3403,12 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
         const depthScale = isMobView
           ? 0.94 + node.smoothVis * 0.08 + scrollP * node.depthFactor * 0.05
           : 0.9 + node.smoothVis * 0.12 + scrollP * node.depthFactor * 0.08;
-        const atmosphericBlur = profile.isMobile ? 0 : Math.max(0, (1 - node.smoothVis) * 4.5);
-
         const crystalBoost = node.apex ? light.intensity * 0.18 : light.intensity * 0.06;
         const finalOpacity = isMobView
           ? Math.min(1, node.smoothVis * (0.96 + crystalBoost * 0.12))
           : Math.min(0.88, node.smoothVis * (0.68 + crystalBoost));
 
         node.el.style.opacity = finalOpacity.toFixed(3);
-        node.el.style.filter = atmosphericBlur > 0.15 ? `blur(${atmosphericBlur.toFixed(1)}px)` : 'none';
         node.el.style.transform = `translate3d(calc(-50% + ${px.toFixed(1)}px), calc(-50% + ${py.toFixed(1)}px), 0) scale(${depthScale.toFixed(4)})`;
       });
     }
@@ -3544,7 +3572,8 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
         vec3 local = vec3(cos(t) * rr, aY, sin(t) * rr);
         vec4 wp = modelMatrix * vec4(local, 1.0);
         float seam = smoothstep(-0.06, 0.06, wp.z / length(modelMatrix[0].xyz));
-        vAlpha = (uSide > 0.0 ? seam : 1.0 - seam) * (0.6 + 0.32 * sin(uTime * 1.2 + aPhase));
+        float sideMask = abs(uSide) < 0.5 ? 1.0 : (uSide > 0.0 ? seam : 1.0 - seam);
+        vAlpha = sideMask * (0.6 + 0.32 * sin(uTime * 1.2 + aPhase));
         vColor = aColor;
         gl_PointSize = aSize * uPx * (1.0 + wp.z / 950.0) * (1.0 + uKick * 0.6);
         gl_Position = projectionMatrix * viewMatrix * wp;
@@ -4547,35 +4576,48 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
       const ringCamY = isMobCosmic && !pointer.active ? 0.16 : 0.09;
       const ringCamX = isMobCosmic && !pointer.active ? 0.20 : 0.14;
 
-      if (sharedRingRenderer) {
-        try {
-          sharedRingGroups.forEach((g) => {
-            const c = g.userData.cfg as (typeof RINGS)[number];
-            g.position.set(px, py, 0);
-            g.scale.setScalar(base * c.radius);
-            g.rotation.set(c.tiltX + camY * ringCamY + tiltX, camX * ringCamX + tiltY, c.tiltZ + (phys.r + mobCrystalFloatR) * 0.65);
-            const mat = g.userData.mat as THREE.ShaderMaterial;
-            mat.uniforms.uTime.value = time;
-            mat.uniforms.uKick.value = phys.kick;
-          });
-
-          // Pass 1: Back hemisphere (behind crystal) -> render on shared WebGL context and blit to lightweight 2D backCanvas
-          if (backCtx) {
+      if (sharedRingRenderer && ringsIn > 0.01) {
+        const isLowEndRing =
+          profile.perfTier !== 'high' || document.documentElement.classList.contains('low-end-device');
+        // On low-end GPUs, throttle ring shader renders to ~30fps and skip the synchronous WebGL->2D drawImage readback stall
+        if (!isLowEndRing || Math.floor(time * 30) !== Math.floor((time - dt) * 30)) {
+          try {
             sharedRingGroups.forEach((g) => {
-              (g.userData.mat as THREE.ShaderMaterial).uniforms.uSide.value = -1;
+              const c = g.userData.cfg as (typeof RINGS)[number];
+              g.position.set(px, py, 0);
+              g.scale.setScalar(base * c.radius);
+              g.rotation.set(c.tiltX + camY * ringCamY + tiltX, camX * ringCamX + tiltY, c.tiltZ + (phys.r + mobCrystalFloatR) * 0.65);
+              const mat = g.userData.mat as THREE.ShaderMaterial;
+              mat.uniforms.uTime.value = time;
+              mat.uniforms.uKick.value = phys.kick;
             });
-            sharedRingRenderer.render(sharedRingScene, camera);
-            backCtx.clearRect(0, 0, backCanvas.width, backCanvas.height);
-            backCtx.drawImage(frontCanvas, 0, 0, backCanvas.width, backCanvas.height);
-          }
 
-          // Pass 2: Front hemisphere (in front of crystal) -> render directly on frontCanvas
-          sharedRingGroups.forEach((g) => {
-            (g.userData.mat as THREE.ShaderMaterial).uniforms.uSide.value = 1;
-          });
-          sharedRingRenderer.render(sharedRingScene, camera);
-        } catch {
-          // Ignore transient WebGL context errors so GSAP ticker keeps running
+            if (isLowEndRing) {
+              // Single-pass full 360deg render on low-end GPUs (eliminates synchronous WebGL->2D drawImage GPU readback stall)
+              sharedRingGroups.forEach((g) => {
+                (g.userData.mat as THREE.ShaderMaterial).uniforms.uSide.value = 0;
+              });
+              sharedRingRenderer.render(sharedRingScene, camera);
+            } else {
+              if (backCtx) {
+                // Pass 1: Back hemisphere (behind crystal) -> high-end GPUs only
+                sharedRingGroups.forEach((g) => {
+                  (g.userData.mat as THREE.ShaderMaterial).uniforms.uSide.value = -1;
+                });
+                sharedRingRenderer.render(sharedRingScene, camera);
+                backCtx.clearRect(0, 0, backCanvas.width, backCanvas.height);
+                backCtx.drawImage(frontCanvas, 0, 0, backCanvas.width, backCanvas.height);
+              }
+
+              // Pass 2: Front hemisphere (in front of crystal) -> render directly on frontCanvas
+              sharedRingGroups.forEach((g) => {
+                (g.userData.mat as THREE.ShaderMaterial).uniforms.uSide.value = 1;
+              });
+              sharedRingRenderer.render(sharedRingScene, camera);
+            }
+          } catch {
+            // Ignore transient WebGL context errors so GSAP ticker keeps running
+          }
         }
       }
     });

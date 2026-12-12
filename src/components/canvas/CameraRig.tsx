@@ -14,7 +14,12 @@ export function CameraRig() {
 
     if (isReg) {
       // Keep the 3D crystal view permanently zoomed out and locked dead-center on Registrations
-      const lockedZ = 7.8 + (isPortraitReg ? (0.85 - aspect) * 7.2 : 0);
+      // On PC (>=1024px landscape), bring the locked camera closer so the central crystal & rings are larger
+      const isDesktopReg =
+        !isPortraitReg && typeof window !== 'undefined' && window.innerWidth >= 1024;
+      const lockedZ = isDesktopReg
+        ? 5.0
+        : 7.8 + (isPortraitReg ? (0.85 - aspect) * 7.2 : 0);
       if (state.scene.fog instanceof THREE.Fog) {
         state.scene.fog.near = lockedZ;
         state.scene.fog.far = lockedZ + 11;

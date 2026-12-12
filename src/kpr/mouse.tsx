@@ -208,6 +208,7 @@ export function TacticalMouse() {
     let badge: FrameBadgeType = 'none';
     let lockMode: 'idle' | 'box' = 'idle';
     let lockTarget: LockTargetResult | null = null;
+    let lastCheckedEl: Element | null = null;
     let rafId = 0;
     let lastNow = performance.now();
 
@@ -224,8 +225,11 @@ export function TacticalMouse() {
       return Boolean(el.closest('#scene-4') || el.closest('.regd-root'));
     };
 
-    const syncTargetUnderPointer = (target: EventTarget | null) => {
+    const syncTargetUnderPointer = (target: EventTarget | null, force = false) => {
       const el = target instanceof Element ? target : document.elementFromPoint(mx, my);
+      // Skip expensive DOM closest() + getComputedStyle() work while pointer stays on the same element
+      if (!force && el === lastCheckedEl) return;
+      lastCheckedEl = el;
 
       const nextRegister = checkRegisterSection(el);
       if (nextRegister !== inRegister) {
@@ -336,6 +340,7 @@ export function TacticalMouse() {
       inFooter = false;
       badge = 'none';
       lockTarget = null;
+      lastCheckedEl = null;
       lockMode = 'idle';
       layer.dataset.register = 'false';
       layer.dataset.lock = 'idle';
@@ -353,7 +358,7 @@ export function TacticalMouse() {
         if (!visible) return;
         const el = document.elementFromPoint(mx, my);
         syncPointerPositions();
-        syncTargetUnderPointer(el);
+        syncTargetUnderPointer(el, true);
         startLoop();
       });
     };

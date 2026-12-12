@@ -253,11 +253,11 @@ function getOrbitViewportConfig(): OrbitViewportConfig {
     return {
       isMobile: false,
       isCompact: false,
-      radiusX: 475,
-      radiusY: 174,
+      radiusX: 440,
+      radiusY: 162,
       itemWidth: 136,
       itemHeight: 132,
-      baseWidth: 1180,
+      baseWidth: 1140,
     };
   }
   const w = window.innerWidth;
@@ -286,11 +286,11 @@ function getOrbitViewportConfig(): OrbitViewportConfig {
   return {
     isMobile: false,
     isCompact: false,
-    radiusX: 475,
-    radiusY: 174,
+    radiusX: 440,
+    radiusY: 162,
     itemWidth: 136,
     itemHeight: 132,
-    baseWidth: 1180,
+    baseWidth: 1140,
   };
 }
 
@@ -469,7 +469,7 @@ export function RegistrationsPage() {
     <div className="relative w-full h-screen h-[100dvh] pl-9 pt-11 pr-0 md:pl-16 md:pt-12 md:pr-0 overflow-hidden select-none pointer-events-none">
       {/* 3D Orbital Competition Cards Ring centered directly around the 3D Crystal */}
       <div className="relative w-full h-full flex items-center justify-center">
-        <div className="w-full max-w-[1220px] px-2 sm:px-6 pointer-events-auto">
+        <div className="w-full max-w-[1160px] px-2 sm:px-6 pointer-events-auto">
           <OrbitImages
             images={ORBIT_COMPETITIONS}
             altPrefix="SYNC'26 Competition"
@@ -495,7 +495,7 @@ export function RegistrationsPage() {
             speedMultiplier={isHolding ? 3.2 : 1}
             paused={activeEvent !== null}
             frontArcOnly={false}
-            className={orbitCfg.isCompact ? 'orbit-compact' : ''}
+            className={orbitCfg.isCompact ? 'orbit-compact' : 'lg:max-h-[calc(100dvh-64px)]'}
             backOcclusion={{
               fadeOutStart: 0.76,
               fadeOutEnd: 0.42,

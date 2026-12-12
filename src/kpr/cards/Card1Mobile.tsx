@@ -163,8 +163,9 @@ export function Card1Mobile() {
       }
     }
 
-    // Watch #scene-1 data-active attribute so audio shuts off instantaneously when leaving Card 1
+    // Watch #scene-1 attributes so audio shuts off AND offscreen rAF stops instantaneously when leaving Card 1
     let observer: MutationObserver | null = null;
+    let wakeEnvLoop: (() => void) | null = null;
     if (sceneEl) {
       let lastActive = sceneEl.dataset.active === 'true';
       observer = new MutationObserver(() => {
@@ -177,12 +178,19 @@ export function Card1Mobile() {
             onCardEnter();
           }
         }
+        if (isCardVisible()) {
+          wakeEnvLoop?.();
+        }
       });
-      observer.observe(sceneEl, { attributes: true, attributeFilter: ['data-active'] });
+      observer.observe(sceneEl, { attributes: true, attributeFilter: ['data-active', 'data-visible', 'class', 'style'] });
     }
 
     const onVisibilityChange = () => {
-      if (document.hidden) stopAllCardAudio();
+      if (document.hidden) {
+        stopAllCardAudio();
+      } else if (isCardVisible()) {
+        wakeEnvLoop?.();
+      }
     };
     const onPageHide = () => {
       stopAllCardAudio();
@@ -322,6 +330,7 @@ export function Card1Mobile() {
     let arrivalVibeStart = -1;
     let arrivalVibeArmed = true;
     const updateEnvironment = (time: number) => {
+      envRafId = 0;
       if (disposed) return;
 
       // Double-guard: if card became inactive mid-frame, quiet local CRT audio
@@ -329,7 +338,8 @@ export function Card1Mobile() {
         stopAllCardAudio();
       }
 
-      if (isCardVisible()) {
+      if (!isCardVisible()) return;
+      {
         const rawMotion = sceneEl ? parseFloat(sceneEl.dataset.motion ?? '1') : 1;
         const motionP = Number.isFinite(rawMotion) ? Math.max(0, Math.min(1, rawMotion)) : 1;
         const rawSpores = sceneEl ? parseFloat(sceneEl.dataset.spores ?? '1') : 1;
@@ -476,9 +486,16 @@ export function Card1Mobile() {
         }
       }
 
-      envRafId = window.requestAnimationFrame(updateEnvironment);
+      if (!disposed && isCardVisible()) {
+        envRafId = window.requestAnimationFrame(updateEnvironment);
+      }
     };
-    envRafId = window.requestAnimationFrame(updateEnvironment);
+    wakeEnvLoop = () => {
+      if (!disposed && !envRafId && isCardVisible()) {
+        envRafId = window.requestAnimationFrame(updateEnvironment);
+      }
+    };
+    wakeEnvLoop();
 
     function setOsdTextWithMatrixScramble(targetText: string) {
       if (osdScrambleInterval !== null) {

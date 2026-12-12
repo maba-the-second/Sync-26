@@ -46,12 +46,16 @@ export function SceneCanvas() {
   const lowEnd = useMemo(() => isLowEndDevice(), []);
   const mobile = useMemo(() => isMobileViewport(), []);
   const useLightPath = lowEnd || mobile;
+  const initialZ =
+    typeof window !== 'undefined' && window.innerWidth >= 1024 && window.innerWidth / Math.max(1, window.innerHeight) >= 0.85
+      ? 5.0
+      : 7.8;
 
   return (
     <Canvas
       frameloop="demand"
       dpr={useLightPath ? [1, 1] : [1, 1.25]}
-      camera={{ position: [0, 0, 7.8], fov: 45 }}
+      camera={{ position: [0, 0, initialZ], fov: 45 }}
       gl={{
         stencil: true,
         antialias: !lowEnd,
@@ -59,7 +63,7 @@ export function SceneCanvas() {
       }}
     >
       <color attach="background" args={['#05080a']} />
-      <fog attach="fog" args={['#05080a', 7.8, 18]} />
+      <fog attach="fog" args={['#05080a', initialZ, initialZ + 11]} />
 
       <ambientLight intensity={useLightPath ? 0.85 : 0.6} color="#ffffff" />
       <directionalLight position={[5, 5, 5]} intensity={2.2} color="#ffffff" />
