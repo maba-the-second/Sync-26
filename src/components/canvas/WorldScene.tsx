@@ -99,9 +99,9 @@ export function WorldScene() {
 
   useFrame((state, frameDelta) => {
     const delta = clampedDelta(frameDelta);
-    const { scrollProgress, isHolding: storeHolding, activePage } = useAppStore.getState();
+    const { scrollProgress, activePage } = useAppStore.getState();
     const scroll = activePage === 'registrations' ? 0 : scrollProgress;
-    const isHolding = activePage !== 'home' && storeHolding;
+    const isHolding = false;
     const t = state.clock.elapsedTime;
     const pointerWeight = isCoarseDevice() || activePage === 'registrations' ? 0 : 1;
     const px = state.pointer.x * pointerWeight;

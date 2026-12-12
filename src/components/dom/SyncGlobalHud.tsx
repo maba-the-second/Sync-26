@@ -31,7 +31,6 @@ function handleMediaFallback(key: MediaKey) {
 export function SyncGlobalHud() {
   const activePage = useAppStore((state) => state.activePage);
   const setActivePage = useAppStore((state) => state.setActivePage);
-  const setIsHolding = useAppStore((state) => state.setIsHolding);
   const odysseyStage2 = useAppStore((state) => state.odysseyStage2);
   const isSidebarOpen = useAppStore((state) => state.isMenuOpen);
   const setIsSidebarOpen = useAppStore((state) => state.setMenuOpen);
@@ -110,42 +109,6 @@ export function SyncGlobalHud() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [isSidebarOpen, setIsSidebarOpen]);
-
-  // Preserve Spacebar hold-to-accelerate on Registrations 3D orbit (disabled while a registration portal is open)
-  useEffect(() => {
-    if (isHomePage) {
-      setIsHolding(false);
-      return;
-    }
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (document.querySelector('[data-competition-portal-open]')) return;
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      if (e.code === 'Space') {
-        e.preventDefault();
-        if (!e.repeat) setIsHolding(true);
-      }
-    };
-
-    const handleKeyUp = (e: KeyboardEvent) => {
-      if (e.code === 'Space') {
-        e.preventDefault();
-        setIsHolding(false);
-      }
-    };
-
-    const handleBlur = () => setIsHolding(false);
-
-    window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('keyup', handleKeyUp);
-    window.addEventListener('blur', handleBlur);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('keyup', handleKeyUp);
-      window.removeEventListener('blur', handleBlur);
-    };
-  }, [isHomePage, activePage, setIsHolding]);
 
   // Ensure Home HUD (top bar + left rail) is available right after the logo preloader animation finishes
   useEffect(() => {
