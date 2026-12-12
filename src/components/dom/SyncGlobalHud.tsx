@@ -37,6 +37,7 @@ export function SyncGlobalHud() {
   const setIsSidebarOpen = useAppStore((state) => state.setMenuOpen);
 
   const isHomePage = activePage === 'home';
+  const isLoaded = useAppStore((state) => state.isLoaded);
   const isOdysseyStage1 = activePage === 'odyssey' && !odysseyStage2;
 
   const topHudRef = useRef<HTMLElement>(null);
@@ -145,6 +146,22 @@ export function SyncGlobalHud() {
       window.removeEventListener('blur', handleBlur);
     };
   }, [isHomePage, activePage, setIsHolding]);
+
+  // Ensure Home HUD (top bar + left rail) is available right after the logo preloader animation finishes
+  useEffect(() => {
+    if (!isHomePage || !isLoaded) return;
+    const topHud = topHudRef.current;
+    const leftHud = leftHudRef.current;
+    if (!topHud || !leftHud) return;
+    topHud.style.transform = 'translate3d(0, 0, 0)';
+    topHud.style.opacity = '1';
+    topHud.style.visibility = 'visible';
+    topHud.style.pointerEvents = 'auto';
+    leftHud.style.transform = 'translate3d(0, 0, 0)';
+    leftHud.style.opacity = '1';
+    leftHud.style.visibility = 'visible';
+    leftHud.style.pointerEvents = 'auto';
+  }, [isHomePage, isLoaded]);
 
   // Manage HUD visibility & shutter-footer exit on subpages (Home is driven by experienceEngine.ts)
   useEffect(() => {
@@ -373,7 +390,7 @@ export function SyncGlobalHud() {
           <div
             className={`${
               isOdysseyStage1 ? 'pointer-events-none' : 'pointer-events-auto'
-            } absolute top-0 bottom-0 left-0 z-50 w-full sm:w-auto max-w-full bg-[#090c10]/95 backdrop-blur-2xl border-r border-[#5EEAD4]/20 shadow-[20px_0_60px_rgba(0,0,0,0.85)] transition-transform duration-500 ease-in-out flex ${
+            } absolute top-0 bottom-0 left-0 z-50 w-full sm:w-auto max-w-full bg-black border-r border-[#5EEAD4]/20 shadow-[20px_0_60px_rgba(0,0,0,0.85)] transition-transform duration-500 ease-in-out flex ${
               isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
             }`}
           >
@@ -420,14 +437,6 @@ export function SyncGlobalHud() {
                   <span className="font-display text-[11px] tracking-[0.18em] text-[#7b8594]">CONNECT</span>
                   <div className="flex flex-wrap gap-x-6 gap-y-2 text-[10px]">
                     <a
-                      href="https://chat.whatsapp.com/IaBJyTRhZcACMFKUOrYndg"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="min-h-[36px] sm:min-h-0 inline-flex items-center text-[#f1f5f9] hover:text-[#28D871] transition-colors cursor-pointer"
-                    >
-                      <ShuffleText text="WHATSAPP" />
-                    </a>
-                    <a
                       href="https://www.instagram.com/drcicts/"
                       target="_blank"
                       rel="noopener noreferrer"
@@ -453,7 +462,7 @@ export function SyncGlobalHud() {
               </div>
             </div>
 
-            <div className="w-12 sm:w-14 h-full shrink-0 border-l border-white/15 flex flex-col justify-between items-center pb-6 bg-[#06080b]/80">
+            <div className="w-12 sm:w-14 h-full shrink-0 border-l border-white/15 flex flex-col justify-between items-center pb-6 bg-black">
               <button
                 type="button"
                 onClick={() => setIsSidebarOpen(false)}

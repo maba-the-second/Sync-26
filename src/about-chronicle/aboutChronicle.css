@@ -637,9 +637,9 @@ html.about-chronicle-active::-webkit-scrollbar {
 .char-wrap {
   display: inline-block;
   overflow: hidden;
-  vertical-align: top;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
+  vertical-align: baseline;
+  padding: 0 0.08em 0.1em;
+  margin: 0 -0.08em -0.1em;
 }
 
 .char-inner {
@@ -660,14 +660,21 @@ html.about-chronicle-active::-webkit-scrollbar {
     font-style: italic;
     font-weight: 600;
     color: #ffffff;
+    padding-right: 0.06em;
   }
 
   .kw-bold-italic {
     font-weight: 900;
     font-style: italic;
     color: #ffffff;
-    letter-spacing: -0.03em;
-    display: inline-block;
+    letter-spacing: -0.02em;
+    padding-right: 0.08em;
+  }
+
+  .hero-year,
+  .section-headline span,
+  #sync26-subtitle {
+    padding-right: 0.08em;
   }
 }
 

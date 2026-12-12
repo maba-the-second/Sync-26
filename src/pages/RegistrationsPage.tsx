@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import OrbitImages, { type OrbitCardItem } from '../components/dom/OrbitImages';
 import { useAppStore } from '../store/useAppStore';
@@ -296,17 +296,64 @@ function getOrbitViewportConfig(): OrbitViewportConfig {
 
 export function RegistrationsPage() {
   const isHolding = useAppStore((state) => state.isHolding);
+  const setIsHolding = useAppStore((state) => state.setIsHolding);
   const [orbitCfg, setOrbitCfg] = useState<OrbitViewportConfig>(() => getOrbitViewportConfig());
   const [activeEvent, setActiveEvent] = useState<SyncEventId | null>(null);
   const [openKey, setOpenKey] = useState(0);
   const [openInRegister, setOpenInRegister] = useState(false);
   const [sharedDraft, setSharedDraft] = useState<SharedRegistrationDraft>(EMPTY_REGISTRATION_DRAFT);
+  const [mobileIndex, setMobileIndex] = useState(0);
+  const [dragOffsetX, setDragOffsetX] = useState(0);
+  const [isDraggingMobile, setIsDraggingMobile] = useState(false);
+  const touchStartXRef = useRef<number | null>(null);
+  const lastTouchXRef = useRef(0);
+  const lastTouchTimeRef = useRef(0);
+  const velocityXRef = useRef(0);
+  const springRafRef = useRef(0);
 
   useEffect(() => {
     const onResize = () => setOrbitCfg(getOrbitViewportConfig());
     window.addEventListener('resize', onResize, { passive: true });
     return () => window.removeEventListener('resize', onResize);
   }, []);
+
+  useEffect(() => {
+    return () => {
+      cancelAnimationFrame(springRafRef.current);
+      setIsHolding(false);
+    };
+  }, [setIsHolding]);
+
+  const animateSpringBack = useCallback(
+    (startX: number, initialVel: number) => {
+      cancelAnimationFrame(springRafRef.current);
+      let x = startX;
+      let v = initialVel;
+      let lastT = performance.now();
+
+      const step = (now: number) => {
+        const dt = Math.min(0.033, Math.max(0.004, (now - lastT) / 1000));
+        lastT = now;
+        // Critically damped spring toward 0
+        const k = 260;
+        const d = 28;
+        const a = -k * x - d * v;
+        v += a * dt;
+        x += v * dt;
+
+        if (Math.abs(x) < 0.5 && Math.abs(v) < 8) {
+          setDragOffsetX(0);
+          setIsHolding(false);
+          return;
+        }
+        setDragOffsetX(x);
+        springRafRef.current = requestAnimationFrame(step);
+      };
+
+      springRafRef.current = requestAnimationFrame(step);
+    },
+    [setIsHolding]
+  );
 
   const handleClose = useCallback(() => {
     setActiveEvent(null);
@@ -469,44 +516,173 @@ export function RegistrationsPage() {
     <div className="relative w-full h-screen h-[100dvh] pl-9 pt-11 pr-0 md:pl-16 md:pt-12 md:pr-0 overflow-hidden select-none pointer-events-none">
       {/* 3D Orbital Competition Cards Ring centered directly around the 3D Crystal */}
       <div className="relative w-full h-full flex items-center justify-center">
-        <div className="w-full max-w-[1160px] px-2 sm:px-6 pointer-events-auto">
-          <OrbitImages
-            images={ORBIT_COMPETITIONS}
-            altPrefix="SYNC'26 Competition"
-            shape="ellipse"
-            baseWidth={orbitCfg.baseWidth}
-            radiusX={orbitCfg.radiusX}
-            radiusY={orbitCfg.radiusY}
-            rotation={-8}
-            duration={44}
-            itemWidth={orbitCfg.itemWidth}
-            itemHeight={orbitCfg.itemHeight}
-            itemRadius={10}
-            depth={0.4}
-            shadow={0.45}
-            hoverScale={1.05}
-            hoverSpeed={0.22}
-            draggable
-            clickToFront
-            showPath
-            pathColor="rgba(40, 216, 113, 0.36)"
-            pathWidth={1.75}
-            tilt3d={14}
-            speedMultiplier={isHolding ? 3.2 : 1}
-            paused={activeEvent !== null}
-            frontArcOnly={false}
-            className={orbitCfg.isCompact ? 'orbit-compact' : 'lg:max-h-[calc(100dvh-64px)]'}
-            backOcclusion={{
-              fadeOutStart: 0.76,
-              fadeOutEnd: 0.42,
-              fadeInStart: 0.42,
-              fadeInEnd: 0.76,
-              backDepthRamp: 0.12,
+        {orbitCfg.isMobile ? (
+          <div
+            className="relative w-full h-full flex flex-col items-center justify-center pointer-events-none px-2"
+            onTouchStart={(e) => {
+              if (e.touches.length === 1) {
+                cancelAnimationFrame(springRafRef.current);
+                const x = e.touches[0].clientX;
+                touchStartXRef.current = x;
+                lastTouchXRef.current = x;
+                lastTouchTimeRef.current = performance.now();
+                velocityXRef.current = 0;
+                setIsDraggingMobile(true);
+                setIsHolding(true);
+              }
             }}
-            onRegister={handleOrbitRegister}
-            onItemClick={handleOrbitItemClick}
-          />
-        </div>
+            onTouchMove={(e) => {
+              if (touchStartXRef.current !== null && e.touches.length === 1) {
+                const x = e.touches[0].clientX;
+                const now = performance.now();
+                const dt = Math.max(4, now - lastTouchTimeRef.current);
+                velocityXRef.current = ((x - lastTouchXRef.current) / dt) * 1000;
+                lastTouchXRef.current = x;
+                lastTouchTimeRef.current = now;
+                setDragOffsetX(Math.max(-180, Math.min(180, x - touchStartXRef.current)));
+              }
+            }}
+            onTouchEnd={() => {
+              if (touchStartXRef.current === null) return;
+              const dx = dragOffsetX;
+              const vx = velocityXRef.current;
+              touchStartXRef.current = null;
+              setIsDraggingMobile(false);
+
+              const len = ORBIT_COMPETITIONS.length;
+              if (dx < -42 || vx < -320) {
+                setMobileIndex((prev) => (prev + 1) % len);
+                animateSpringBack(dx + 120, vx * 0.35);
+              } else if (dx > 42 || vx > 320) {
+                setMobileIndex((prev) => (prev - 1 + len) % len);
+                animateSpringBack(dx - 120, vx * 0.35);
+              } else {
+                animateSpringBack(dx, vx * 0.35);
+              }
+            }}
+          >
+            <div className="relative w-full max-w-[360px] h-[250px] flex items-center justify-center pointer-events-auto touch-pan-y">
+              {([-1, 0, 1] as const).map((offset) => {
+                const len = ORBIT_COMPETITIONS.length;
+                const idx = (mobileIndex + offset + len) % len;
+                const comp = ORBIT_COMPETITIONS[idx];
+                const isCenter = offset === 0;
+                const styleVars = (comp.hubVars || {}) as CSSProperties;
+                const dragRatio = dragOffsetX / 150;
+                const effectiveOffset = offset + dragRatio;
+                const absDist = Math.min(1.3, Math.abs(effectiveOffset));
+                const scale = Math.max(0.72, 1 - absDist * 0.22);
+                const blurPx = Math.max(0, (absDist - 0.12) * 3.4);
+                const opacity = Math.max(0.45, 1 - absDist * 0.38);
+                const rotateY = effectiveOffset * -14;
+
+                return (
+                  <button
+                    key={`${comp.id}-${offset}`}
+                    type="button"
+                    onClick={() => {
+                      if (Math.abs(dragOffsetX) > 10) return;
+                      if (isCenter) {
+                        openCompetitionPortal(comp.id, false);
+                      } else {
+                        setMobileIndex(idx);
+                      }
+                    }}
+                    style={{
+                      ...styleVars,
+                      background: comp.hubVars?.['--card-bg'] || 'linear-gradient(145deg, #092638 0%, #095b8a 100%)',
+                      borderColor: comp.hubVars?.['--border-color'] || 'rgba(94, 234, 212, 0.6)',
+                      boxShadow: isCenter
+                        ? `0 18px 44px rgba(0,0,0,0.85), 0 0 28px ${comp.hubVars?.['--glow-color'] || 'rgba(40,216,113,0.4)'}`
+                        : '0 10px 24px rgba(0,0,0,0.65)',
+                      transform: `perspective(900px) translate3d(${(effectiveOffset * 66).toFixed(1)}%, ${(absDist * 8).toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotateY(${rotateY.toFixed(1)}deg)`,
+                      filter: blurPx > 0.15 ? `blur(${blurPx.toFixed(1)}px)` : 'none',
+                      opacity: Number(opacity.toFixed(3)),
+                      zIndex: Math.round(30 - absDist * 20),
+                      transition: isDraggingMobile ? 'none' : 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease',
+                    }}
+                    className="absolute w-[184px] h-[196px] rounded-xl border p-4 flex flex-col justify-between text-left cursor-pointer select-none will-change-transform"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[9px] tracking-[0.2em] text-white/75 uppercase">
+                        {comp.code}
+                      </span>
+                      <span
+                        className="w-2 h-2 rounded-full"
+                        style={{ backgroundColor: comp.hubVars?.['--accent-bright'] || '#3DDF96' }}
+                      />
+                    </div>
+                    <div>
+                      <h3 className="font-ethnocentric text-[13px] leading-snug text-white uppercase tracking-wide mb-1.5">
+                        {comp.title}
+                      </h3>
+                      <p className="font-mono text-[10px] leading-relaxed text-white/80 line-clamp-2">
+                        {comp.description}
+                      </p>
+                    </div>
+                    <div className="pt-2 border-t border-white/15 flex items-center justify-between text-[9px] font-mono tracking-[0.18em] text-white/90 uppercase">
+                      <span>{isCenter ? 'TAP TO ENTER' : 'SWIPE'}</span>
+                      <span>→</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-4 flex items-center gap-1.5 pointer-events-auto">
+              {ORBIT_COMPETITIONS.map((c, i) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  aria-label={`Select ${c.title}`}
+                  onClick={() => setMobileIndex(i)}
+                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                    i === mobileIndex ? 'w-5 bg-[#3DDF96]' : 'w-1.5 bg-white/30'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="w-full max-w-[1160px] px-2 sm:px-6 pointer-events-auto">
+            <OrbitImages
+              images={ORBIT_COMPETITIONS}
+              altPrefix="SYNC'26 Competition"
+              shape="ellipse"
+              baseWidth={orbitCfg.baseWidth}
+              radiusX={orbitCfg.radiusX}
+              radiusY={orbitCfg.radiusY}
+              rotation={-8}
+              duration={44}
+              itemWidth={orbitCfg.itemWidth}
+              itemHeight={orbitCfg.itemHeight}
+              itemRadius={10}
+              depth={0.4}
+              shadow={0.45}
+              hoverScale={1.05}
+              hoverSpeed={0.22}
+              draggable
+              clickToFront
+              showPath
+              pathColor="rgba(40, 216, 113, 0.36)"
+              pathWidth={1.75}
+              tilt3d={14}
+              speedMultiplier={isHolding ? 3.2 : 1}
+              paused={activeEvent !== null}
+              frontArcOnly={false}
+              className={orbitCfg.isCompact ? 'orbit-compact' : 'lg:max-h-[calc(100dvh-64px)]'}
+              backOcclusion={{
+                fadeOutStart: 0.46,
+                fadeOutEnd: 0.16,
+                fadeInStart: 0.16,
+                fadeInEnd: 0.46,
+                backDepthRamp: 0.1,
+              }}
+              onRegister={handleOrbitRegister}
+              onItemClick={handleOrbitItemClick}
+            />
+          </div>
+        )}
       </div>
 
       {activePortalOverlay}

@@ -150,6 +150,12 @@ export const MEDIA_REGISTRY: Record<string, MediaAssetEntry> = {
     contentType: 'image/png',
     priority: 'deferred',
   },
+  'about-portrait': {
+    key: 'about-portrait',
+    url: 'https://raw.githubusercontent.com/rajansphotography/sync/main/Hooded%20Figure%20in%20a%20Dissolving%20Clockscape.png',
+    contentType: 'image/png',
+    priority: 'deferred',
+  },
 };
 
 const LOCAL_MEDIA_OVERRIDES: Partial<Record<keyof typeof MEDIA_REGISTRY, string>> = {

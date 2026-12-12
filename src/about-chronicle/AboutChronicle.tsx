@@ -37,6 +37,7 @@ interface CodeStream {
   y: number;
   speed: number;
   text: string;
+  textWidth: number;
   alpha: number;
   fontSize: number;
 }
@@ -416,14 +417,18 @@ function DesktopAbout() {
         const snippetA = WEB_DESIGN_SNIPPETS[i % WEB_DESIGN_SNIPPETS.length];
         const snippetB = WEB_DESIGN_SNIPPETS[(i + 3) % WEB_DESIGN_SNIPPETS.length];
         const lineText = `${snippetA}   /* // */   ${snippetB}   /* // */   ${snippetA}`;
+        const fontSize = 11;
+        ctx.font = `600 ${fontSize}px 'JetBrains Mono', monospace`;
+        const textWidth = ctx.measureText(lineText).width;
 
         streams.push({
           x: Math.random() * window.innerWidth,
           y,
           speed,
           text: lineText,
+          textWidth,
           alpha: 0.08 + Math.random() * 0.09,
-          fontSize: 11,
+          fontSize,
         });
       }
     };
@@ -433,11 +438,11 @@ function DesktopAbout() {
       const h = window.innerHeight;
       ctx.clearRect(0, 0, w, h);
       ctx.textBaseline = 'middle';
+      ctx.font = `600 11px 'JetBrains Mono', monospace`;
 
       for (let i = 0; i < streams.length; i++) {
         const s = streams[i];
-        ctx.font = `600 ${s.fontSize}px 'JetBrains Mono', monospace`;
-        const textWidth = ctx.measureText(s.text).width;
+        const textWidth = s.textWidth;
 
         s.x += s.speed;
         if (s.speed > 0 && s.x > textWidth) s.x -= textWidth;
@@ -471,9 +476,16 @@ function DesktopAbout() {
 
     initCodeOverlay();
 
+    // Set static GPU-cached filters once instead of re-blurring full-screen layers every frame
+    chromaEmerald.style.filter = 'blur(3px) sepia(1) saturate(3.2) hue-rotate(110deg)';
+    chromaMint.style.filter = 'blur(3px) sepia(1) saturate(2.5) hue-rotate(118deg)';
+
     let rafId = 0;
+    let frameTick = 0;
     const animate = (now: number) => {
       rafId = requestAnimationFrame(animate);
+      if (document.hidden) return;
+      frameTick++;
       state.time += 0.016;
 
       state.mouse.x += (state.mouse.targetX - state.mouse.x) * 0.07;
@@ -514,9 +526,6 @@ function DesktopAbout() {
       chromaEmerald.style.opacity = ((0.3 + pulse * 0.26) * (1 - state.middleBlend * 0.2)).toFixed(3);
       chromaMint.style.opacity = ((0.24 + pulse * 0.24) * (1 - state.middleBlend * 0.2)).toFixed(3);
 
-      chromaEmerald.style.filter = `blur(${(1.5 + pulse * 4).toFixed(1)}px) sepia(1) saturate(3.2) hue-rotate(110deg)`;
-      chromaMint.style.filter = `blur(${(1.5 + pulse * 4).toFixed(1)}px) sepia(1) saturate(2.5) hue-rotate(118deg)`;
-
       chromaEmerald.style.transform = `perspective(1100px) rotateX(${(tiltX * 1.12).toFixed(2)}deg) rotateY(${(tiltY * 1.12).toFixed(2)}deg) translate3d(${(shiftX * 1.35 + spread).toFixed(1)}px, ${(shiftY * 1.35 - spread * 0.3).toFixed(1)}px, 28px) scale(${(scrollZoom + 0.005 + pulse * 0.015).toFixed(4)})`;
       chromaMint.style.transform = `perspective(1100px) rotateX(${(tiltX * 1.12).toFixed(2)}deg) rotateY(${(tiltY * 1.12).toFixed(2)}deg) translate3d(${(shiftX * 1.35 - spread).toFixed(1)}px, ${(shiftY * 1.35 + spread * 0.3).toFixed(1)}px, 28px) scale(${(scrollZoom + 0.005 + pulse * 0.015).toFixed(4)})`;
 
@@ -551,7 +560,9 @@ function DesktopAbout() {
         bottomBlend: state.bottomBlend,
       });
 
-      renderCodeOverlay();
+      if (frameTick % 2 === 0) {
+        renderCodeOverlay();
+      }
     };
     rafId = requestAnimationFrame(animate);
 
@@ -758,23 +769,19 @@ function DesktopAbout() {
             if (frameAlpha <= 0.002) {
               el.style.visibility = 'hidden';
               el.style.opacity = '0';
-              el.style.filter = 'none';
               el.style.transform = 'scale(1.34)';
               if (interactive) el.style.pointerEvents = 'none';
             } else if (dissolveT <= 0.002) {
               el.style.visibility = 'visible';
               el.style.opacity = '1';
-              el.style.filter = 'none';
               el.style.transform = 'scale(1)';
               if (interactive) el.style.pointerEvents = 'auto';
             } else {
               const frameScale = 1 + Math.pow(dissolveT, 1.35) * 0.34;
-              const frameBlur = Math.pow(dissolveT, 1.1) * 22;
               const frameOpacity = Math.pow(frameAlpha, 1.05);
               el.style.visibility = 'visible';
               el.style.opacity = frameOpacity.toFixed(3);
               el.style.transform = `scale(${frameScale.toFixed(4)})`;
-              el.style.filter = `blur(${frameBlur.toFixed(2)}px)`;
               if (interactive) el.style.pointerEvents = frameAlpha > 0.5 ? 'auto' : 'none';
             }
           };
@@ -820,7 +827,6 @@ function DesktopAbout() {
 
       paragraphs.forEach((paragraph) => {
         const chars = paragraph.querySelectorAll('.char-inner');
-        const boldItalics = paragraph.querySelectorAll('.kw-bold-italic');
 
         gsap.to(chars, {
           y: '0%',
@@ -835,24 +841,6 @@ function DesktopAbout() {
             end: 'bottom 55%',
             toggleActions: 'play none none reverse',
           },
-        });
-
-        boldItalics.forEach((el) => {
-          gsap.fromTo(
-            el,
-            { skewX: -12, scale: 0.96 },
-            {
-              skewX: 0,
-              scale: 1,
-              ease: 'power2.out',
-              scrollTrigger: {
-                trigger: el,
-                start: 'top 85%',
-                end: 'top 40%',
-                scrub: 0.8,
-              },
-            }
-          );
         });
       });
 

@@ -28,6 +28,7 @@ interface CodeStream {
   y: number;
   speed: number;
   text: string;
+  textWidth: number;
   alpha: number;
   fontSize: number;
 }
@@ -355,7 +356,7 @@ export default function MobileAbout() {
 
     // Adaptive particle budget for silky 60fps on phones & tablets without thermal throttling
     const isTablet = window.innerWidth >= 680;
-    const adaptiveParticles = isTablet ? 21000 : 16500;
+    const adaptiveParticles = isTablet ? 11500 : 8500;
     const particleEngine = new RealisticParticleEngine(particleCanvas, adaptiveParticles);
 
     const state = {
@@ -473,14 +474,18 @@ export default function MobileAbout() {
         const snippetA = WEB_DESIGN_SNIPPETS[i % WEB_DESIGN_SNIPPETS.length];
         const snippetB = WEB_DESIGN_SNIPPETS[(i + 3) % WEB_DESIGN_SNIPPETS.length];
         const lineText = `${snippetA}   /* // */   ${snippetB}   /* // */   ${snippetA}`;
+        const fontSize = window.innerWidth < 640 ? 10 : 11;
+        ctx.font = `600 ${fontSize}px 'JetBrains Mono', monospace`;
+        const textWidth = ctx.measureText(lineText).width;
 
         streams.push({
           x: Math.random() * window.innerWidth,
           y,
           speed,
           text: lineText,
+          textWidth,
           alpha: 0.065 + Math.random() * 0.075,
-          fontSize: window.innerWidth < 640 ? 10 : 11,
+          fontSize,
         });
       }
     };
@@ -490,14 +495,14 @@ export default function MobileAbout() {
       const h = window.innerHeight;
       ctx.clearRect(0, 0, w, h);
       ctx.textBaseline = 'middle';
+      ctx.font = `600 ${window.innerWidth < 640 ? 10 : 11}px 'JetBrains Mono', monospace`;
 
       // Gyro lateral drift subtly accelerates/biases code streams
       const gyroDrift = tiltX * 0.55;
 
       for (let i = 0; i < streams.length; i++) {
         const s = streams[i];
-        ctx.font = `600 ${s.fontSize}px 'JetBrains Mono', monospace`;
-        const textWidth = ctx.measureText(s.text).width;
+        const textWidth = s.textWidth;
 
         s.x += s.speed + gyroDrift * (i % 2 === 0 ? 1 : -0.6);
         if (s.speed > 0 && s.x > textWidth) s.x -= textWidth;
@@ -572,7 +577,11 @@ export default function MobileAbout() {
 
     initCodeOverlay();
 
+    chromaEmerald.style.filter = 'blur(3px) sepia(1) saturate(3.2) hue-rotate(110deg)';
+    chromaMint.style.filter = 'blur(3px) sepia(1) saturate(2.5) hue-rotate(118deg)';
+
     let rafId = 0;
+    let frameTick = 0;
     let lastNow = performance.now();
 
     const animate = (now: number) => {
@@ -582,6 +591,7 @@ export default function MobileAbout() {
         lastNow = now;
         return;
       }
+      frameTick++;
 
       const dt = Math.min(0.033, Math.max(0.004, (now - lastNow) / 1000));
       lastNow = now;
@@ -674,9 +684,6 @@ export default function MobileAbout() {
       chromaEmerald.style.opacity = ((0.3 + pulse * 0.26) * (1 - state.middleBlend * 0.2)).toFixed(3);
       chromaMint.style.opacity = ((0.24 + pulse * 0.24) * (1 - state.middleBlend * 0.2)).toFixed(3);
 
-      chromaEmerald.style.filter = `blur(${(1.5 + pulse * 4).toFixed(1)}px) sepia(1) saturate(3.2) hue-rotate(110deg)`;
-      chromaMint.style.filter = `blur(${(1.5 + pulse * 4).toFixed(1)}px) sepia(1) saturate(2.5) hue-rotate(118deg)`;
-
       chromaEmerald.style.transform = `perspective(1100px) rotateX(${(tiltXDeg * 1.2).toFixed(2)}deg) rotateY(${(tiltYDeg * 1.2).toFixed(2)}deg) translate3d(${(shiftX * 1.45 + spread).toFixed(1)}px, ${(shiftY * 1.45 - spread * 0.3).toFixed(1)}px, 32px) scale(${(scrollZoom + 0.006 + pulse * 0.015).toFixed(4)})`;
       chromaMint.style.transform = `perspective(1100px) rotateX(${(tiltXDeg * 1.2).toFixed(2)}deg) rotateY(${(tiltYDeg * 1.2).toFixed(2)}deg) translate3d(${(shiftX * 1.45 - spread).toFixed(1)}px, ${(shiftY * 1.45 + spread * 0.3).toFixed(1)}px, 32px) scale(${(scrollZoom + 0.006 + pulse * 0.015).toFixed(4)})`;
 
@@ -717,7 +724,9 @@ export default function MobileAbout() {
         pinchScale: s.pinchScale,
       });
 
-      renderCodeOverlay(s.tiltX);
+      if (frameTick % 2 === 0) {
+        renderCodeOverlay(s.tiltX);
+      }
     };
     rafId = requestAnimationFrame(animate);
 
@@ -958,23 +967,19 @@ export default function MobileAbout() {
             if (frameAlpha <= 0.002) {
               el.style.visibility = 'hidden';
               el.style.opacity = '0';
-              el.style.filter = 'none';
               el.style.transform = 'scale(1.34)';
               if (interactive) el.style.pointerEvents = 'none';
             } else if (dissolveT <= 0.002) {
               el.style.visibility = 'visible';
               el.style.opacity = '1';
-              el.style.filter = 'none';
               el.style.transform = 'scale(1)';
               if (interactive) el.style.pointerEvents = 'auto';
             } else {
               const frameScale = 1 + Math.pow(dissolveT, 1.35) * 0.34;
-              const frameBlur = Math.pow(dissolveT, 1.1) * 22;
               const frameOpacity = Math.pow(frameAlpha, 1.05);
               el.style.visibility = 'visible';
               el.style.opacity = frameOpacity.toFixed(3);
               el.style.transform = `scale(${frameScale.toFixed(4)})`;
-              el.style.filter = `blur(${frameBlur.toFixed(2)}px)`;
               if (interactive) el.style.pointerEvents = frameAlpha > 0.5 ? 'auto' : 'none';
             }
           };
@@ -1038,7 +1043,6 @@ export default function MobileAbout() {
 
       paragraphs.forEach((paragraph) => {
         const chars = paragraph.querySelectorAll('.char-inner');
-        const boldItalics = paragraph.querySelectorAll('.kw-bold-italic');
 
         gsap.to(chars, {
           y: '0%',
@@ -1053,24 +1057,6 @@ export default function MobileAbout() {
             end: 'bottom 55%',
             toggleActions: 'play none none reverse',
           },
-        });
-
-        boldItalics.forEach((el) => {
-          gsap.fromTo(
-            el,
-            { skewX: -10, scale: 0.96 },
-            {
-              skewX: 0,
-              scale: 1,
-              ease: 'power2.out',
-              scrollTrigger: {
-                trigger: el,
-                start: 'top 88%',
-                end: 'top 42%',
-                scrub: 0.7,
-              },
-            }
-          );
         });
       });
 

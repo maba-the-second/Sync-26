@@ -181,6 +181,13 @@ export const STAGED_MEDIA_PLAN: Record<LoadingStage, StageAssetSpec[]> = {
       pinDecoded: true,
     },
     {
+      id: 'about-portrait',
+      primaryUrl: mediaUrl('about-portrait'),
+      secondaryUrl: 'https://cdn.jsdelivr.net/gh/rajansphotography/sync@main/Hooded%20Figure%20in%20a%20Dissolving%20Clockscape.png',
+      kind: 'image',
+      pinDecoded: true,
+    },
+    {
       id: 'section1-top',
       primaryUrl: mediaUrl('section1-top'),
       secondaryUrl: fallbackUrl('section1-top'),

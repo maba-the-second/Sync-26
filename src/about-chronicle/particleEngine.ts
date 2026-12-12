@@ -19,8 +19,8 @@ export interface ParticleStageState {
   pinchScale?: number;
 }
 
-// 22,743 exact Dharmaraja ICT outline points + ~3,257 ambient atmospheric halo particles
-const DEFAULT_PARTICLE_COUNT = DHARMARAJA_OUTLINE_COUNT + 3257;
+// 11,500 stratified Dharmaraja ICT outline points + ~2,000 ambient atmospheric halo particles
+const DEFAULT_PARTICLE_COUNT = 13500;
 const OUTLINE_WORLD_SCALE = 1.12;
 
 const PARTICLE_VERTEX_SHADER = /* glsl */ `
@@ -173,6 +173,7 @@ export class RealisticParticleEngine {
   private colors: Float32Array;
   private speeds: Float32Array;
   private masses: Float32Array;
+  private invMasses: Float32Array;
   private seeds: Float32Array;
   private isHalo: Float32Array;
   private luminances: Float32Array;
@@ -183,6 +184,7 @@ export class RealisticParticleEngine {
   private prevScroll = 0;
   private lastTimestamp = 0;
   private disposed = false;
+  private lastShadowMode: 'white' | 'green' | '' = '';
 
   // Reusable math objects (zero GC churn per frame)
   private inverseQuat = new THREE.Quaternion();
@@ -200,7 +202,7 @@ export class RealisticParticleEngine {
       antialias: true,
       powerPreference: 'high-performance',
     });
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.setClearColor(0x000000, 0);
@@ -258,6 +260,7 @@ export class RealisticParticleEngine {
     this.colors = new Float32Array(count * 3);
     this.speeds = new Float32Array(count);
     this.masses = new Float32Array(count);
+    this.invMasses = new Float32Array(count);
     this.seeds = new Float32Array(count);
     this.isHalo = new Float32Array(count);
     this.luminances = new Float32Array(count);
@@ -284,8 +287,8 @@ export class RealisticParticleEngine {
       let tz: number;
 
       if (i < coreCount) {
-        // Exact coordinate from Dharmaraja ICT outline formation (no random clumping, true aspect ratio)
-        const pIdx = i * 3;
+        // Stratified coordinate from Dharmaraja ICT outline formation (preserves full outline at any particle budget)
+        const pIdx = Math.min(outlineTotal - 1, Math.floor((i * outlineTotal) / coreCount)) * 3;
         const ox = outlinePts[pIdx] * OUTLINE_WORLD_SCALE;
         const oy = outlinePts[pIdx + 1] * OUTLINE_WORLD_SCALE;
         const lum = outlinePts[pIdx + 2];
@@ -298,6 +301,7 @@ export class RealisticParticleEngine {
         this.isHalo[i] = 0.0;
         this.luminances[i] = lum;
         this.masses[i] = 0.72 + Math.pow(Math.random(), 1.25) * 0.88;
+        this.invMasses[i] = 1.0 / this.masses[i];
 
         // Crisp high-definition grain sizing for accurate outline strokes
         const rSize = Math.random();
@@ -314,6 +318,7 @@ export class RealisticParticleEngine {
         this.isHalo[i] = 1.0;
         this.luminances[i] = 0.75 + Math.random() * 0.25;
         this.masses[i] = 0.65 + Math.pow(Math.random(), 1.3) * 1.35;
+        this.invMasses[i] = 1.0 / this.masses[i];
 
         const rSize = Math.random();
         sizes[i] = rSize > 0.82 ? 1.75 + Math.random() * 1.35 : 0.7 + Math.pow(rSize, 1.4) * 1.1;
@@ -364,7 +369,7 @@ export class RealisticParticleEngine {
     if (this.disposed) return;
     const width = window.innerWidth;
     const height = Math.max(1, window.innerHeight);
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const aspect = width / height;
 
     this.camera.aspect = aspect;
@@ -405,13 +410,14 @@ export class RealisticParticleEngine {
     const zoomScale = (0.86 + mid * 0.40) * pinchScale;
     this.points.scale.set(zoomScale, zoomScale, zoomScale);
 
-    // Update canvas drop-shadow aura to match current stage polarity
-    if (bot > 0.45) {
-      this.canvas.style.filter = 'drop-shadow(0 0 20px rgba(255, 255, 255, 0.25))';
-    } else if (mid > 0.35) {
-      this.canvas.style.filter = 'drop-shadow(0 0 22px rgba(4, 120, 87, 0.45))';
-    } else {
-      this.canvas.style.filter = 'drop-shadow(0 0 20px rgba(255, 255, 255, 0.25))';
+    // Update canvas drop-shadow aura only when stage polarity crosses threshold
+    const shadowMode: 'white' | 'green' = bot <= 0.45 && mid > 0.35 ? 'green' : 'white';
+    if (shadowMode !== this.lastShadowMode) {
+      this.lastShadowMode = shadowMode;
+      this.canvas.style.filter =
+        shadowMode === 'green'
+          ? 'drop-shadow(0 0 22px rgba(4, 120, 87, 0.45))'
+          : 'drop-shadow(0 0 20px rgba(255, 255, 255, 0.25))';
     }
 
     // Map cursor & cursor velocity into local particle-cloud space for genuine 3D fluid repulsion + vortex wake
@@ -482,6 +488,7 @@ export class RealisticParticleEngine {
     const col = this.colors;
     const spd = this.speeds;
     const masses = this.masses;
+    const invMasses = this.invMasses;
     const seeds = this.seeds;
     const haloArr = this.isHalo;
     const lumArr = this.luminances;
@@ -491,7 +498,7 @@ export class RealisticParticleEngine {
       const idx = i * 3;
       const seed = seeds[i];
       const mass = masses[i];
-      const invMass = 1.0 / mass;
+      const invMass = invMasses[i];
       const halo = haloArr[i];
       const lum = lumArr[i];
 
