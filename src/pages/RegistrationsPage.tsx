@@ -69,19 +69,19 @@ const ORBIT_COMPETITIONS: OrbitHubCompetition[] = [
     alt: 'Register Logo Design',
     hubDelay: '-2s',
     hubVars: {
-      '--card-bg': 'linear-gradient(145deg, #1b174a 0%, #342eb8 52%, #5048f5 100%)',
-      '--accent-bright': '#675eff',
-      '--accent-mid': '#3831c7',
-      '--border-color': 'rgba(114, 106, 255, 0.75)',
-      '--glow-color': 'rgba(82, 74, 245, 0.48)',
-      '--glow-color-intense': 'rgba(115, 108, 255, 0.85)',
-      '--spotlight-tint': 'rgba(120, 115, 255, 0.38)',
-      '--btn-hover-bg': 'linear-gradient(180deg, #4b43e8 0%, #2b24a8 100%)',
+      '--card-bg': 'linear-gradient(145deg, #2a0408 0%, #6e0b16 52%, #c81928 100%)',
+      '--accent-bright': '#ff2a3c',
+      '--accent-mid': '#8f111e',
+      '--border-color': 'rgba(255, 77, 94, 0.78)',
+      '--glow-color': 'rgba(200, 25, 40, 0.48)',
+      '--glow-color-intense': 'rgba(255, 59, 78, 0.85)',
+      '--spotlight-tint': 'rgba(255, 77, 94, 0.38)',
+      '--btn-hover-bg': 'linear-gradient(180deg, #ff3b4e 0%, #8f111e 100%)',
       '--btn-hover-color': '#ffffff',
       '--btn-hover-border': 'transparent',
-      '--orbit-line-color': '#5D55F6',
-      '--orbit-line-soft': 'rgba(93, 85, 246, 0.75)',
-      '--orbit-line-glow': 'rgba(93, 85, 246, 0.95)',
+      '--orbit-line-color': '#E11D38',
+      '--orbit-line-soft': 'rgba(225, 29, 56, 0.75)',
+      '--orbit-line-glow': 'rgba(255, 59, 78, 0.95)',
     },
   },
   {
@@ -504,11 +504,11 @@ export function RegistrationsPage() {
               frontArcOnly={false}
               className={orbitCfg.isCompact ? 'orbit-compact' : 'lg:max-h-[calc(100dvh-64px)]'}
               backOcclusion={{
-                fadeOutStart: 0.46,
-                fadeOutEnd: 0.16,
-                fadeInStart: 0.16,
-                fadeInEnd: 0.46,
-                backDepthRamp: 0.1,
+                fadeOutStart: 0.58,
+                fadeOutEnd: 0.24,
+                fadeInStart: 0.24,
+                fadeInEnd: 0.58,
+                backDepthRamp: 0.11,
               }}
               onRegister={handleOrbitRegister}
               onItemClick={handleOrbitItemClick}

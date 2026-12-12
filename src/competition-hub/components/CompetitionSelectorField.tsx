@@ -46,7 +46,7 @@ export interface CompetitionOption {
 
 export const ALL_COMPETITION_OPTIONS: CompetitionOption[] = [
   { id: 'graphic-design', label: 'Graphic Design', dotColor: '#FB923C' },
-  { id: 'logo-design', label: 'Logo Design', dotColor: '#818CF8' },
+  { id: 'logo-design', label: 'Logo Design', dotColor: '#FF3B4E' },
   { id: 'video-editing', label: 'Video Editing', dotColor: '#D946EF' },
   { id: 'game-design', label: 'Game Design Challenge', dotColor: '#1AD6FF' },
   { id: 'aspect', label: 'Aspect Esports Arena', dotColor: '#FFB727' },

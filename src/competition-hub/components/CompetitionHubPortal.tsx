@@ -31,7 +31,7 @@ import {
 
 export type { HubCompetitionId };
 
-const LOGO_BLINDS_GRADIENT_COLORS = ['#282281', '#4D45E1'];
+const LOGO_BLINDS_GRADIENT_COLORS = ['#520710', '#D91E32'];
 
 interface CompetitionHubPortalProps {
   competitionId: HubCompetitionId;
@@ -596,7 +596,7 @@ export default function CompetitionHubPortal({
                   spotlightSoftness={1}
                   spotlightOpacity={1}
                   shineDirection="left"
-                  lightColor="#818CF8"
+                  lightColor="#FF4D5E"
                   speed={1}
                   perspective={0}
                   gradientSpeed={0}

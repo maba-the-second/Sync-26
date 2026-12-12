@@ -56,7 +56,7 @@ export interface CompetitionMeta {
 
 export const COMPETITION_CATALOG: CompetitionMeta[] = [
   { id: 'graphic-design', label: 'Graphic Design', shortLabel: 'Graphic', accent: '#FB923C', mode: 'Solo', maxMembers: 1 },
-  { id: 'logo-design', label: 'Logo Design', shortLabel: 'Logo', accent: '#818CF8', mode: 'Solo', maxMembers: 1 },
+  { id: 'logo-design', label: 'Logo Design', shortLabel: 'Logo', accent: '#FF3B4E', mode: 'Solo', maxMembers: 1 },
   { id: 'video-editing', label: 'Video Editing', shortLabel: 'Video', accent: '#D946EF', mode: 'Solo', maxMembers: 1 },
   { id: 'game-design', label: 'Game Design', shortLabel: 'Game Dev', accent: '#1AD6FF', mode: 'Solo / Team', maxMembers: 4 },
   { id: 'aspect', label: 'Aspect Esports', shortLabel: 'Aspect', accent: '#FFB727', mode: 'Team', maxMembers: 5 },

@@ -851,7 +851,20 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
   const leftHud = $('left-hud')!;
   const leftMenuBtn = $('left-menu-btn');
   const cosmicStageEl = $('cosmic-stage')!;
-  let hasRevealedHud = false;
+  const HUD_UNLOCK_KEY = 'sync26_hud_unlocked';
+  let hasRevealedHud = (() => {
+    try {
+      return window.localStorage.getItem(HUD_UNLOCK_KEY) === '1';
+    } catch {
+      return false;
+    }
+  })();
+  const markHudUnlocked = () => {
+    hasRevealedHud = true;
+    try {
+      window.localStorage.setItem(HUD_UNLOCK_KEY, '1');
+    } catch {}
+  };
   let scene4MobileHeaderExit = 0;
   let syncHudVisibility: () => void = () => {};
 
@@ -1372,7 +1385,7 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
     collegeCorners.classList.replace('opacity-75', 'opacity-25');
     vignetteEl.style.opacity = '0.28';
     logoStagePhase = 'finalCorners';
-    hasRevealedHud = true;
+    markHudUnlocked();
 
     heroVideo.preload = 'auto';
     heroVideo.src = preloaderState.resolvedVideo || mediaUrl(HERO_VIDEO_KEY);
@@ -2406,7 +2419,7 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
         } catch {}
         cancelHeroSettle = null;
         unlockHeroAutoScroll();
-        hasRevealedHud = true;
+        markHudUnlocked();
         syncHudVisibility();
         return;
       }
@@ -2832,7 +2845,7 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
 
     // Unlock persistent HUD bars once the user reaches Section 001 (Sri Lanka's section)
     if (heroP >= hudInEnd && !hasRevealedHud) {
-      hasRevealedHud = true;
+      markHudUnlocked();
     }
 
     const rawTopIn = clamp((heroP - hudInStart) / Math.max(0.01, hudInEnd - hudInStart), 0, 1);

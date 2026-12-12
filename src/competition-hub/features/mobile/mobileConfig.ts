@@ -49,20 +49,20 @@ export const MOBILE_THEMES: Record<SyncEventId, MobileThemeConfig> = {
     id: 'logo-design',
     title: 'LOGO DESIGN',
     idPrefix: 'SYNC26-LOGO',
-    bright: '#818CF8',
-    mid: '#5D55F6',
-    deep: '#3730A3',
-    light: '#C7D2FE',
-    rgb: '129, 140, 248',
-    rgbDeep: '93, 85, 246',
-    btnGradient: 'linear-gradient(135deg, #818CF8 0%, #3730A3 58%, #1E1B4B 100%)',
+    bright: '#FF3B4E',
+    mid: '#C81928',
+    deep: '#6E0B16',
+    light: '#FECDD3',
+    rgb: '255, 59, 78',
+    rgbDeep: '200, 25, 40',
+    btnGradient: 'linear-gradient(135deg, #FF3B4E 0%, #8F111E 58%, #2A0408 100%)',
     navTheme: {
-      light: '#C7D2FE',
-      bright: '#818CF8',
-      mid: '#5D55F6',
-      deep: '#3730A3',
-      rgb: '129, 140, 248',
-      rgbDeep: '93, 85, 246',
+      light: '#FECDD3',
+      bright: '#FF3B4E',
+      mid: '#C81928',
+      deep: '#6E0B16',
+      rgb: '255, 59, 78',
+      rgbDeep: '200, 25, 40',
     },
     isTeamAllowed: false,
     maxMembers: 1,
@@ -242,7 +242,7 @@ export const MOBILE_THEMES: Record<SyncEventId, MobileThemeConfig> = {
 };
 
 export const WEB_ASCII_COLORS = ['#071430', '#16296b', '#1e3fd8', '#1976d2', '#38bdf8', '#22d3ee'];
-export const LOGO_BLINDS_COLORS = ['#282281', '#4D45E1'];
+export const LOGO_BLINDS_COLORS = ['#520710', '#D91E32'];
 export const ODYSSEY_COLORS = ['#47D57B', '#165D3D', '#0b3320'];
 
 export const ODYSSEY_TEAMS = ['TEAM A', 'TEAM B', 'TEAM C'];
