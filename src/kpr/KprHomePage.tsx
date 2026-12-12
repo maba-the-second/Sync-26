@@ -178,7 +178,7 @@ export function KprHomePage() {
       }
       setMenuOpen(false);
       setActivePage(page);
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      window.scrollTo(0, 0);
     },
     [setActivePage, setMenuOpen]
   );

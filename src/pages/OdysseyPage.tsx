@@ -170,7 +170,7 @@ export function OdysseyPage() {
 
   const handleGoToRegistration = () => {
     setActivePage('registrations');
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    window.scrollTo(0, 0);
   };
 
   return (

@@ -459,23 +459,35 @@ function injectPreconnectHints() {
 
 let sharedEngine: LoadingEngineController | null = null;
 
+function isSafariWebKit(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints ?? 0) > 1);
+  const isSafari = /Safari/i.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS/i.test(ua);
+  return isIOS || isSafari;
+}
+
 export function createLoadingEngine(): LoadingEngineController {
   if (sharedEngine) return sharedEngine;
 
   injectPreconnectHints();
 
-  // Purge stale Cache API buckets from older versions on startup
-  if (typeof caches !== 'undefined') {
-    void caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys
-            .filter((k) => k.startsWith('sync26-') && k !== CACHE_NAME)
-            .map((k) => caches.delete(k).catch(() => false))
+  // Purge stale Cache API buckets from older versions on startup (guarded for Safari Private Browsing)
+  try {
+    if (typeof caches !== 'undefined') {
+      void caches
+        .keys()
+        .then((keys) =>
+          Promise.all(
+            keys
+              .filter((k) => k.startsWith('sync26-') && k !== CACHE_NAME)
+              .map((k) => caches.delete(k).catch(() => false))
+          )
         )
-      )
-      .catch(() => {});
+        .catch(() => {});
+    }
+  } catch {
+    // Ignore SecurityError in Safari Private Browsing
   }
 
   const isMobileViewport = () =>
@@ -829,6 +841,15 @@ export function createLoadingEngine(): LoadingEngineController {
         const idx = nextIdx++;
         if (idx >= bootSpecs.length) break;
         const spec = bootSpecs[idx];
+        // Safari/iOS WebKit AVFoundation requires HTTP byte-range (206) support for MP4 scrubbing
+        // and stalls or blanks out on blob: video URLs, so pass the direct HTTPS URL on Safari.
+        if (spec.kind === 'video' && isSafariWebKit()) {
+          ratios[idx] = 1;
+          resolvedMap[spec.id] = spec.primaryUrl;
+          results[idx] = { id: spec.id, url: spec.primaryUrl, fromCache: false };
+          reportProgress();
+          continue;
+        }
         const fetched = await fetchCachedStreamedBlob(
           spec.primaryUrl,
           spec.secondaryUrl,

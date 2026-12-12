@@ -671,6 +671,11 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
       window.removeEventListener('resize', onResize);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerdown', onDown);
+      try {
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+      } catch {}
+      canvas.width = 0;
+      canvas.height = 0;
     };
   })();
   cleanups.push(disposeAsciiShader);
@@ -1693,12 +1698,30 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
       lastVideoSeekMs = nowMs;
       seekFramePending = true;
       try {
-        if (seekDiff > 0.18 && typeof heroVideo.fastSeek === 'function') {
-          heroVideo.fastSeek(videoCurrent);
-        } else {
-          heroVideo.currentTime = videoCurrent;
-        }
+        // Use currentTime directly (avoid Safari's fastSeek which snaps to distant keyframes)
+        heroVideo.currentTime = videoCurrent;
       } catch {}
+    }
+  });
+  let heroVideoFallbackStage = 0;
+  listen(heroVideo, 'error', () => {
+    if (destroyed) return;
+    if (heroVideoFallbackStage === 0) {
+      heroVideoFallbackStage = 1;
+      const directUrl = mediaUrl(HERO_VIDEO_KEY);
+      if (heroVideo.src !== directUrl) {
+        heroVideo.src = directUrl;
+        heroVideo.load();
+        return;
+      }
+    }
+    if (heroVideoFallbackStage <= 1) {
+      heroVideoFallbackStage = 2;
+      const fbUrl = fallbackUrl(HERO_VIDEO_KEY);
+      if (fbUrl && heroVideo.src !== fbUrl) {
+        heroVideo.src = fbUrl;
+        heroVideo.load();
+      }
     }
   });
   // Clear the seek gate once the seeked frame is presented (requestVideoFrameCallback), or on 'seeked' as a fallback
@@ -2355,11 +2378,7 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
         const settleDeadband = profile.isMobile ? 0.033 : 0.018;
         if (!heroVideo.seeking && Math.abs(heroVideo.currentTime - vidT) > settleDeadband) {
           try {
-            if (profile.isMobile && Math.abs(heroVideo.currentTime - vidT) > 0.14 && typeof heroVideo.fastSeek === 'function') {
-              heroVideo.fastSeek(vidT);
-            } else {
-              heroVideo.currentTime = vidT;
-            }
+            heroVideo.currentTime = vidT;
           } catch {}
         }
       }

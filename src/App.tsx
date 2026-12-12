@@ -71,7 +71,7 @@ export default function App() {
     if (lenisRef.current) {
       lenisRef.current.scrollTo(0, { immediate: true });
     } else {
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      window.scrollTo(0, 0);
     }
   }, [activePage, setScrollProgress]);
 
