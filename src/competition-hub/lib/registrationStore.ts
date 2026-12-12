@@ -237,7 +237,7 @@ function toSupabaseRegistrationRow(record: SyncRegistration) {
     leader_grade: record.leaderGrade,
     members: record.members,
     email: record.email.trim(),
-    whatsapp: record.whatsapp.replace(/\s+/g, ''),
+    whatsapp: record.whatsapp.replace(/[^\d+]/g, ''),
     hackerrank_handle: record.hackerrankHandle?.trim() || null,
     status: 'Pending' as const,
     notes: '',
@@ -295,7 +295,7 @@ export function saveRegistration(
       .map((m) => ({ name: m.name.trim(), grade: normalizeGrade(m.grade) }))
       .filter((m) => m.name.length > 0),
     email: input.email.trim(),
-    whatsapp: input.whatsapp.replace(/\s+/g, ''),
+    whatsapp: input.whatsapp.replace(/[^\d+]/g, ''),
     hackerrankHandle: input.hackerrankHandle?.trim() ? input.hackerrankHandle.trim() : null,
     status: input.status || 'Pending',
     notes: input.notes || '',
