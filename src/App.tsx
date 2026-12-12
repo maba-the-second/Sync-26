@@ -157,7 +157,7 @@ export default function App() {
                     : 'pointer-events-auto'
                 } ${
                   activePage === 'registrations'
-                    ? 'pl-9 pt-11 pr-0 md:pl-16 md:pt-12 md:pr-0'
+                    ? 'pl-9 pt-11 pr-0 md:pl-16 md:pt-12 md:pr-0 blur-[3px] md:blur-none'
                     : ''
                 }`}
               >
