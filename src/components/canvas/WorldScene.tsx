@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { useAppStore } from '../../store/useAppStore';
 import { PortalMask } from './PortalMask';
 import { createPrismaticCrystalGeometry } from './rhombicBipyramid';
-import { clampedDelta, damp, isCoarseDevice, LAMBDA } from './frameUtils';
+import { clampedDelta, damp, isCoarseDevice, isLowEndDevice, LAMBDA } from './frameUtils';
 
 interface OrbitConfig {
   radius: number;
@@ -24,7 +24,7 @@ const ORBIT_CONFIGS: OrbitConfig[] = [
     spread: 0.08,
     speed: 0.55,
     tilt: [0.42, 0.15, -0.35],
-    color: '#D6F8ED',
+    color: '#6EE7B7',
     size: 0.032,
   },
   {
@@ -33,7 +33,7 @@ const ORBIT_CONFIGS: OrbitConfig[] = [
     spread: 0.12,
     speed: -0.38,
     tilt: [-0.55, 0.25, 0.48],
-    color: '#41D2A2',
+    color: '#28D871',
     size: 0.028,
   },
   {
@@ -42,7 +42,7 @@ const ORBIT_CONFIGS: OrbitConfig[] = [
     spread: 0.16,
     speed: 0.24,
     tilt: [1.18, -0.18, 0.22],
-    color: '#178966',
+    color: '#10B981',
     size: 0.025,
   },
 ];
@@ -89,15 +89,18 @@ export function WorldScene() {
     []
   );
 
-  // Precompute particle ring geometries
-  const orbitGeometries = useMemo(
-    () => ORBIT_CONFIGS.map((cfg) => createOrbitParticleGeometry(cfg.radius, cfg.count, cfg.spread)),
-    []
-  );
+  // Precompute particle ring geometries (scaled cleanly on low-end GPUs)
+  const orbitGeometries = useMemo(() => {
+    const scale = isLowEndDevice() ? 0.55 : 1;
+    return ORBIT_CONFIGS.map((cfg) =>
+      createOrbitParticleGeometry(cfg.radius, Math.max(48, Math.round(cfg.count * scale)), cfg.spread)
+    );
+  }, []);
 
   useFrame((state, frameDelta) => {
     const delta = clampedDelta(frameDelta);
-    const { scrollProgress: scroll, isHolding: storeHolding, activePage } = useAppStore.getState();
+    const { scrollProgress, isHolding: storeHolding, activePage } = useAppStore.getState();
+    const scroll = activePage === 'registrations' ? 0 : scrollProgress;
     const isHolding = activePage !== 'home' && storeHolding;
     const t = state.clock.elapsedTime;
     const pointerWeight = isCoarseDevice() ? 0 : 1;
@@ -171,10 +174,10 @@ export function WorldScene() {
       <group ref={crystalRef} position={[0, 0, 0]}>
         <mesh geometry={prismaticCrystalGeo}>
           <meshPhysicalMaterial
-            color="#0D6F51"
-            emissive="#043826"
-            emissiveIntensity={0.6}
-            metalness={0.3}
+            color="#10B981"
+            emissive="#043f22"
+            emissiveIntensity={0.78}
+            metalness={0.28}
             roughness={0.1}
             clearcoat={1}
             clearcoatRoughness={0.05}
@@ -183,7 +186,7 @@ export function WorldScene() {
             {...outerWorldStencil}
           />
           {/* Threshold > 0 hides the coplanar diagonal inside the 6 rectangular side walls so they render as pure rectangles */}
-          <Edges threshold={5} color="#41D2A2" />
+          <Edges threshold={5} color="#4ADE80" />
         </mesh>
       </group>
 

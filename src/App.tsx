@@ -3,21 +3,23 @@ import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useAppStore } from './store/useAppStore';
-import { SceneCanvas } from './components/canvas/SceneCanvas';
-import { OdysseyCanvas } from './components/canvas/OdysseyCanvas';
-import { HudFrame } from './components/dom/HudFrame';
-import { Preloader } from './components/dom/Preloader';
-import { KprFooter } from './components/dom/KprFooter';
-import { HomePage } from './pages/HomePage';
+import { SyncGlobalHud } from './components/dom/SyncGlobalHud';
+import { KprHomePage } from './kpr/KprHomePage';
 
+const SceneCanvas = lazy(() =>
+  import('./components/canvas/SceneCanvas').then((m) => ({ default: m.SceneCanvas }))
+);
+const OdysseyCanvas = lazy(() =>
+  import('./components/canvas/OdysseyCanvas').then((m) => ({ default: m.OdysseyCanvas }))
+);
+const SyncGlobalFooter = lazy(() =>
+  import('./components/dom/SyncGlobalFooter').then((m) => ({ default: m.SyncGlobalFooter }))
+);
 const RegistrationsPage = lazy(() =>
   import('./pages/RegistrationsPage').then((m) => ({ default: m.RegistrationsPage }))
 );
 const OdysseyPage = lazy(() =>
   import('./pages/OdysseyPage').then((m) => ({ default: m.OdysseyPage }))
-);
-const AspectPage = lazy(() =>
-  import('./pages/AspectPage').then((m) => ({ default: m.AspectPage }))
 );
 const AboutPage = lazy(() =>
   import('./pages/AboutPage').then((m) => ({ default: m.AboutPage }))
@@ -31,9 +33,16 @@ export default function App() {
   const setScrollProgress = useAppStore((state) => state.setScrollProgress);
   const lenisRef = useRef<Lenis | null>(null);
 
+  const isHomePage = activePage === 'home';
   const isScrollLocked = activePage === 'odyssey' && !odysseyStage2;
 
+  // Manage Lenis only on subpages; KprHomePage owns its own Lenis + intro scroll lock
   useEffect(() => {
+    if (isHomePage) {
+      lenisRef.current = null;
+      return;
+    }
+
     const lenis = new Lenis({ lerp: 0.08, smoothWheel: true });
     lenisRef.current = lenis;
 
@@ -54,17 +63,20 @@ export default function App() {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, [setScrollProgress]);
+  }, [isHomePage, setScrollProgress]);
 
   useEffect(() => {
+    setScrollProgress(0);
     if (lenisRef.current) {
       lenisRef.current.scrollTo(0, { immediate: true });
     } else {
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
-  }, [activePage]);
+  }, [activePage, setScrollProgress]);
 
   useEffect(() => {
+    if (isHomePage) return;
+
     const lenis = lenisRef.current;
     if (isScrollLocked) {
       lenis?.scrollTo(0, { immediate: true });
@@ -102,82 +114,78 @@ export default function App() {
       lenis?.start();
       ScrollTrigger.refresh();
     }
-  }, [isScrollLocked]);
+  }, [isHomePage, isScrollLocked]);
 
-  const renderActivePage = () => {
+  const renderSubPage = () => {
     switch (activePage) {
-      case 'home':
-        return <HomePage key="home" />;
       case 'registrations':
         return <RegistrationsPage key="registrations" />;
       case 'odyssey':
         return <OdysseyPage key="odyssey" />;
-      case 'aspect':
-        return <AspectPage key="aspect" />;
       case 'about':
         return <AboutPage key="about" />;
       default:
-        return <HomePage key="home" />;
+        return null;
     }
   };
 
   return (
-    /* Step 1: Root .container */
-    <div className="container-root relative w-full min-h-screen min-h-[100dvh] bg-black text-white selection:bg-mint-leaf selection:text-black">
-      {/* Boot-Sequence Preloader */}
-      <Preloader />
+    <>
+      {/* Persistent Global SYNC '26 HUD (Top bar, Left rail, Audio player & Slide-out drawer) */}
+      <SyncGlobalHud />
 
-      {/* Fixed Sci-Fi Command Console HUD (z-40) */}
-      <HudFrame />
+      {isHomePage ? (
+        /* Flagship SYNC '26 KPR Preloader + Homepage Experience */
+        <KprHomePage />
+      ) : (
+        <div className="container-root relative w-full min-h-screen min-h-[100dvh] bg-black text-[#f1f5f9] selection:bg-[#3DDF96] selection:text-black">
+          {/* Main page content curtain */}
+          <div className="subcontainer-wrapper relative z-10 w-full pointer-events-none">
+            <div
+              className={`content-visible relative w-full bg-black ${
+                activePage !== 'registrations'
+                  ? 'border-b border-[#5EEAD4]/25 shadow-[0_35px_90px_rgba(0,0,0,0.98)]'
+                  : ''
+              } [clip-path:inset(0)]`}
+            >
+              {/* Sticky 3D WebGL Background inside the upper content curtain */}
+              <div
+                className={`sticky top-0 left-0 w-full h-screen h-[100dvh] z-0 ${
+                  (activePage === 'odyssey' && odysseyStage2) || activePage === 'about'
+                    ? 'pointer-events-none'
+                    : 'pointer-events-auto'
+                } ${
+                  activePage === 'registrations'
+                    ? 'pl-9 pt-11 pr-0 md:pl-16 md:pt-12 md:pr-0'
+                    : ''
+                }`}
+              >
+                <Suspense fallback={<div className="w-full h-full bg-[#05080a]" />}>
+                  {activePage === 'odyssey' ? (
+                    <OdysseyCanvas />
+                  ) : activePage === 'about' ? null : (
+                    <SceneCanvas />
+                  )}
+                </Suspense>
+              </div>
 
-      {/* Step 2 & 4: Footer placed fixed BEHIND the .subcontainer-wrapper (z-0) */}
-      {activePage !== 'registrations' && <KprFooter />}
-
-      {/* Step 3 & 5: .subcontainer-wrapper in front (z-10) */}
-      <div className="subcontainer-wrapper relative z-10 w-full pointer-events-none">
-        {/* UPPER PART: Content-Visible (Opaque black background blocks the footer behind it) */}
-        <div
-          className={`content-visible relative w-full bg-black ${
-            activePage !== 'registrations'
-              ? 'border-b border-mint-leaf/40 shadow-[0_35px_90px_rgba(0,0,0,0.98)]'
-              : ''
-          } [clip-path:inset(0)]`}
-        >
-          {/* Sticky 3D WebGL Background inside the upper content curtain */}
-          <div
-            className={`sticky top-0 left-0 w-full h-screen h-[100dvh] z-0 ${
-              (activePage === 'odyssey' && odysseyStage2) || activePage === 'about'
-                ? 'pointer-events-none'
-                : 'pointer-events-auto'
-            } ${
-              activePage === 'registrations'
-                ? 'pl-11 pt-12 pr-0 sm:pl-12 sm:pt-12 sm:pr-0 md:pl-14 md:pt-12 md:pr-0'
-                : ''
-            }`}
-          >
-            {activePage === 'odyssey' ? (
-              <OdysseyCanvas />
-            ) : activePage === 'about' ? null : (
-              <SceneCanvas />
-            )}
+              {/* Active Directory Standalone View */}
+              <main className="relative z-10 -mt-[100vh] -mt-[100dvh] pointer-events-none">
+                <Suspense fallback={<div className="min-h-screen min-h-[100dvh] w-full" />}>
+                  {renderSubPage()}
+                </Suspense>
+              </main>
+            </div>
           </div>
 
-          {/* Active Directory Standalone View */}
-          <main className="relative z-10 -mt-[100vh] -mt-[100dvh] pointer-events-none">
-            <Suspense fallback={<div className="min-h-screen min-h-[100dvh] w-full" />}>
-              {renderActivePage()}
+          {/* Global SYNC '26 Shutter Footer Reveal */}
+          {activePage !== 'registrations' && (
+            <Suspense fallback={null}>
+              <SyncGlobalFooter />
             </Suspense>
-          </main>
+          )}
         </div>
-
-        {/* LOWER PART: Invisible Section (100dvh transparent window that reveals the footer underneath) */}
-        {activePage !== 'registrations' && (
-          <div
-            className="invisible-section w-full h-screen h-[100dvh] bg-transparent pointer-events-none"
-            aria-hidden="true"
-          />
-        )}
-      </div>
-    </div>
+      )}
+    </>
   );
 }

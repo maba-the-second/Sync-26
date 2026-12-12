@@ -4,7 +4,7 @@ import { Mask, useMask, Sparkles, Edges } from '@react-three/drei';
 import * as THREE from 'three';
 import { useAppStore } from '../../store/useAppStore';
 import { createPrismaticCrystalGeometry } from './rhombicBipyramid';
-import { clampedDelta, damp, isCoarseDevice, isMobileViewport, LAMBDA } from './frameUtils';
+import { clampedDelta, damp, isCoarseDevice, isLowEndDevice, isMobileViewport, LAMBDA } from './frameUtils';
 
 const TARGET_VEC = new THREE.Vector3();
 
@@ -22,11 +22,15 @@ export function PortalMask() {
   const prismaticGeo = useMemo(() => createPrismaticCrystalGeometry(0.56, 1.65, 0.85), []);
   const innerCoreGeo = useMemo(() => createPrismaticCrystalGeometry(0.32, 1.15, 0.58), []);
 
-  const sparkleCount = useMemo(() => (isMobileViewport() ? 36 : 60), []);
+  const sparkleCount = useMemo(
+    () => (isLowEndDevice() ? 20 : isMobileViewport() ? 32 : 56),
+    []
+  );
 
   useFrame((state, frameDelta) => {
     const delta = clampedDelta(frameDelta);
-    const { isHolding: storeHolding, activePage, scrollProgress: scroll } = useAppStore.getState();
+    const { isHolding: storeHolding, activePage, scrollProgress } = useAppStore.getState();
+    const scroll = activePage === 'registrations' ? 0 : scrollProgress;
     const isHolding = activePage !== 'home' && storeHolding;
     const t = state.clock.elapsedTime;
     const pointerWeight = isCoarseDevice() ? 0 : 1;
@@ -106,27 +110,27 @@ export function PortalMask() {
       {/* Portal Rim Glow */}
       <mesh ref={ringRef} position={[0, 0, 1]} scale={[0, 0, 0]}>
         <ringGeometry args={[0.985, 1.012, 64]} />
-        <meshBasicMaterial color="#41D2A2" transparent opacity={0.85} side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#28D871" transparent opacity={0.85} side={THREE.DoubleSide} />
       </mesh>
 
       {/* 2. THE HIDDEN PRISMATIC CRYSTAL WIREFRAME & CORE (Visible on mouse click & hold) */}
       <group ref={innerGroupRef} position={[0, 0, 0]}>
         <mesh geometry={prismaticGeo}>
           <meshStandardMaterial
-            color="#41D2A2"
-            emissive="#178966"
+            color="#28D871"
+            emissive="#059669"
             emissiveIntensity={1.35}
             wireframe
             {...innerWorldStencil}
           />
-          <Edges threshold={5} color="#D6F8ED" />
+          <Edges threshold={5} color="#6EE7B7" />
         </mesh>
 
         {/* Inner Radiant Prismatic Crystal Heart (Spins faster than the outer crystal in decrypt mode) */}
         <mesh ref={innerCoreMeshRef} geometry={innerCoreGeo}>
           <meshPhysicalMaterial
-            color="#D6F8ED"
-            emissive="#41D2A2"
+            color="#86EFAC"
+            emissive="#28D871"
             emissiveIntensity={0.95}
             metalness={0.4}
             roughness={0.08}
@@ -142,7 +146,7 @@ export function PortalMask() {
         scale={5}
         size={2.0}
         speed={0.5}
-        color="#41D2A2"
+        color="#28D871"
       />
     </group>
   );

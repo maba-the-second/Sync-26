@@ -1,10 +1,14 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @font-face {
   font-family: 'Ethnocentric';
-  src: url('../assets/fonts/Ethnocentric-Regular.otf') format('opentype');
-  font-weight: normal;
+  src:
+    url('../assets/fonts/Ethnocentric-Regular.otf') format('opentype'),
+    url('https://fonts.cdnfonts.com/s/6220/ethnocentric%20rg.woff') format('woff'),
+    local('Ethnocentric'),
+    local('Ethnocentric Rg'),
+    local('Ethnocentric Regular');
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
@@ -34,46 +38,66 @@
 }
 
 :root {
-  /* CSS HEX */
-  --evergreen: #043826ff;
-  --turf-green: #0D6F51ff;
-  --sea-green: #178966ff;
-  --mint-leaf: #41D2A2ff;
-  --frozen-water: #D6F8EDff;
+  /* SYNC'26 Home Page Eden Emerald-Teal & Obsidian Palette */
+  --evergreen: #03120bff;
+  --turf-green: #0D9A96ff;
+  --sea-green: #10B981ff;
+  --mint-leaf: #28D871ff;
+  --frozen-water: #5EEAD4ff;
+  --obsidian: #090c10;
+  --ice-mint: #9ff7f3;
 
   /* Gradients */
-  --gradient-top: linear-gradient(0deg, #043826ff, #0D6F51ff, #178966ff, #41D2A2ff, #D6F8EDff);
-  --gradient-right: linear-gradient(90deg, #043826ff, #0D6F51ff, #178966ff, #41D2A2ff, #D6F8EDff);
-  --gradient-bottom: linear-gradient(180deg, #043826ff, #0D6F51ff, #178966ff, #41D2A2ff, #D6F8EDff);
-  --gradient-left: linear-gradient(270deg, #043826ff, #0D6F51ff, #178966ff, #41D2A2ff, #D6F8EDff);
-  --gradient-top-right: linear-gradient(45deg, #043826ff, #0D6F51ff, #178966ff, #41D2A2ff, #D6F8EDff);
-  --gradient-bottom-right: linear-gradient(135deg, #043826ff, #0D6F51ff, #178966ff, #41D2A2ff, #D6F8EDff);
-  --gradient-top-left: linear-gradient(225deg, #043826ff, #0D6F51ff, #178966ff, #41D2A2ff, #D6F8EDff);
-  --gradient-bottom-left: linear-gradient(315deg, #043826ff, #0D6F51ff, #178966ff, #41D2A2ff, #D6F8EDff);
-  --gradient-radial: radial-gradient(#043826ff, #0D6F51ff, #178966ff, #41D2A2ff, #D6F8EDff);
-}
-html {
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-  background: #000;
-  color-scheme: dark;
+  --gradient-eden: linear-gradient(135deg, #5EEAD4, #28D871);
+  --gradient-top: linear-gradient(0deg, #03120bff, #0D9A96ff, #10B981ff, #28D871ff, #5EEAD4ff);
+  --gradient-right: linear-gradient(90deg, #03120bff, #0D9A96ff, #10B981ff, #28D871ff, #5EEAD4ff);
+  --gradient-bottom: linear-gradient(180deg, #03120bff, #0D9A96ff, #10B981ff, #28D871ff, #5EEAD4ff);
+  --gradient-left: linear-gradient(270deg, #03120bff, #0D9A96ff, #10B981ff, #28D871ff, #5EEAD4ff);
+  --gradient-top-right: linear-gradient(45deg, #03120bff, #0D9A96ff, #10B981ff, #28D871ff, #5EEAD4ff);
+  --gradient-bottom-right: linear-gradient(135deg, #03120bff, #0D9A96ff, #10B981ff, #28D871ff, #5EEAD4ff);
+  --gradient-top-left: linear-gradient(225deg, #03120bff, #0D9A96ff, #10B981ff, #28D871ff, #5EEAD4ff);
+  --gradient-bottom-left: linear-gradient(315deg, #03120bff, #0D9A96ff, #10B981ff, #28D871ff, #5EEAD4ff);
+  --gradient-radial: radial-gradient(#03120bff, #0D9A96ff, #10B981ff, #28D871ff, #5EEAD4ff);
 }
 
-body {
-  margin: 0;
-  background: #000;
-  /* Prevent stray wide elements from causing sideways scrolling on phones.
-     `clip` (unlike `hidden`) does not create a scroll container, so sticky stays intact. */
-  overflow-x: hidden;
-  overflow-x: clip;
-  overscroll-behavior-y: none;
-  -webkit-tap-highlight-color: transparent;
-}
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    background: #000000;
+    color-scheme: dark;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
 
-img,
-video,
-canvas {
-  max-width: 100%;
+  body {
+    margin: 0;
+    font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #000000;
+    color: #f1f5f9;
+    /* Prevent stray wide elements from causing sideways scrolling on phones.
+       `clip` (unlike `hidden`) does not create a scroll container, so sticky stays intact. */
+    overflow-x: hidden;
+    overflow-x: clip;
+    overscroll-behavior-y: none;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  img,
+  video,
+  canvas {
+    max-width: 100%;
+  }
 }
 
 /* Edge-to-edge HUD on mobile (safe-area insets only); framed inset on md+ */
@@ -106,23 +130,27 @@ canvas {
     scroll-behavior: auto !important;
   }
 }
+
 @theme {
-  --font-ethnocentric: 'Hexaframe CF', 'Ethnocentric', sans-serif;
+  --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-ethnocentric: 'Ethnocentric', 'Ethnocentric Rg', 'Orbitron', sans-serif;
+  --font-display: 'Barlow Condensed', sans-serif;
   --font-hexaframe: 'Hexaframe CF', sans-serif;
-  /* --font-whyte: 'Ethnocentric', sans-serif; */
-  --font-mono: 'Eightgon', monospace;
-  --color-evergreen: #043826;
-  --color-turf-green: #0D6F51;
-  --color-sea-green: #178966;
-  --color-mint-leaf: #41D2A2;
-  --color-frozen-water: #D6F8ED;
+  --font-mono: 'JetBrains Mono', 'Space Mono', ui-monospace, SFMono-Regular, monospace;
+  --color-obsidian: #090c10;
+  --color-evergreen: #03120b;
+  --color-turf-green: #0D9A96;
+  --color-sea-green: #10B981;
+  --color-mint-leaf: #28D871;
+  --color-frozen-water: #5EEAD4;
+  --color-ice-mint: #9ff7f3;
 }
 
 .dot-mint::before {
   content: '';
   width: 5px;
   height: 5px;
-  background: #41D2A2;
+  background: linear-gradient(135deg, #5EEAD4, #28D871);
   display: block;
   position: absolute;
   left: 0;
@@ -140,7 +168,7 @@ canvas {
   content: '';
   width: 100%;
   height: 100%;
-  background: #41D2A2;
+  background: linear-gradient(135deg, #5EEAD4, #28D871);
   position: absolute;
   top: 0;
   left: 0;
@@ -163,4 +191,111 @@ canvas {
   .nav-hover-pill:hover > span {
     color: #000000;
   }
+}
+
+/* Competition Hub animated conic borders, typing caret, and dark autofill styling */
+@property --border-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@property --modal-orbit-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes typingCaretBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.animate-type-caret {
+  animation: typingCaretBlink 0.55s steps(1, end) infinite;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus {
+  -webkit-text-fill-color: #ffffff !important;
+  color: #ffffff !important;
+  caret-color: #ffffff !important;
+  -webkit-box-shadow: 0 0 0 1000px #090c10 inset !important;
+  box-shadow: 0 0 0 1000px #090c10 inset !important;
+  background-color: #090c10 !important;
+  transition: background-color 999999s ease-in-out 0s, color 999999s ease-in-out 0s !important;
+  color-scheme: dark;
+}
+
+.portal-gamedev input:-webkit-autofill,
+.portal-gamedev input:-webkit-autofill:hover,
+.portal-gamedev input:-webkit-autofill:focus,
+.portal-gamedev input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #06101b inset !important;
+  box-shadow: 0 0 0 1000px #06101b inset !important;
+  background-color: #06101b !important;
+}
+
+.portal-odyssey input:-webkit-autofill,
+.portal-odyssey input:-webkit-autofill:hover,
+.portal-odyssey input:-webkit-autofill:focus,
+.portal-odyssey input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #0a0f0c inset !important;
+  box-shadow: 0 0 0 1000px #0a0f0c inset !important;
+  background-color: #0a0f0c !important;
+}
+
+.portal-aspect input:-webkit-autofill,
+.portal-aspect input:-webkit-autofill:hover,
+.portal-aspect input:-webkit-autofill:focus,
+.portal-aspect input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #0e0b07 inset !important;
+  box-shadow: 0 0 0 1000px #0e0b07 inset !important;
+  background-color: #0e0b07 !important;
+}
+
+.portal-iot input:-webkit-autofill,
+.portal-iot input:-webkit-autofill:hover,
+.portal-iot input:-webkit-autofill:focus,
+.portal-iot input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #000000 inset !important;
+  box-shadow: 0 0 0 1000px #000000 inset !important;
+  background-color: #000000 !important;
+}
+
+input:autofill,
+input:autofill:hover,
+input:autofill:focus {
+  -webkit-text-fill-color: #ffffff !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 0 1000px #090c10 inset !important;
+  background-color: #090c10 !important;
+}
+
+/* Low-end GPU optimizations: preserve dark glass aesthetic without heavy multi-pass blur or idle shimmer */
+html.low-end-device .backdrop-blur-xl,
+html.low-end-device .backdrop-blur-2xl,
+html.low-end-device .backdrop-blur-md {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html.low-end-device .orbit-hub-gradient-shift,
+html.low-end-device .orbit-item-inner::before,
+html.low-end-device .sync-modal-frame::before {
+  animation: none !important;
+}
+
+html.low-end-device .hud-frosted {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-color: rgba(9, 12, 16, 0.94) !important;
 }

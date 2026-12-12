@@ -129,7 +129,7 @@ const DISCIPLINES: DisciplineCard[] = [
     title: 'ASPECT',
     description:
       'Official tactical esports championship featuring Call of Duty 3 brackets and head-to-head finals.',
-    targetPage: 'aspect',
+    targetPage: 'registrations',
   },
 ];
 
@@ -320,7 +320,7 @@ export function AboutPage() {
           {/* Subtle Ambient Depth Glow */}
           <div
             ref={haloRef}
-            className="absolute w-[82vw] max-w-[660px] aspect-square rounded-full bg-[radial-gradient(circle,rgba(65,210,162,0.2)_0%,rgba(13,111,81,0.08)_44%,transparent_72%)] blur-2xl will-change-transform"
+            className="absolute w-[82vw] max-w-[660px] aspect-square rounded-full bg-[radial-gradient(circle,rgba(40,216,113,0.2)_0%,rgba(13,154,150,0.08)_44%,transparent_72%)] blur-2xl will-change-transform"
           />
 
           {/* Centered SYNC26 Logo */}
@@ -332,7 +332,7 @@ export function AboutPage() {
               ref={logoImgRef}
               src="./images/Sync logo 2.png"
               alt="SYNC26 Official Logo"
-              className="relative z-10 w-full h-auto object-contain select-none drop-shadow-[0_0_32px_rgba(65,210,162,0.28)] will-change-transform"
+              className="relative z-10 w-full h-auto object-contain select-none drop-shadow-[0_0_32px_rgba(40,216,113,0.28)] will-change-transform"
               draggable={false}
             />
           </div>
@@ -367,7 +367,7 @@ export function AboutPage() {
           {/* Bottom Monumental Title Block */}
           <div className="about-hero-reveal flex flex-col md:flex-row md:items-end justify-between gap-6 pt-12">
             <div>
-              <h1 className="font-ethnocentric text-[clamp(2rem,7.2vw,6rem)] leading-[0.9] tracking-tight text-white uppercase drop-shadow-[0_0_35px_rgba(65,210,162,0.25)]">
+              <h1 className="font-ethnocentric text-[clamp(2rem,7.2vw,6rem)] leading-[0.9] tracking-tight text-white uppercase drop-shadow-[0_0_35px_rgba(40,216,113,0.25)]">
                 ABOUT SYNC26<span className="text-mint-leaf">.</span>
               </h1>
             </div>
@@ -382,7 +382,7 @@ export function AboutPage() {
         id="about"
         className="relative z-20 w-full pl-16 pr-3 sm:pl-20 sm:pr-8 md:pl-24 md:pr-12 pt-14 sm:pt-24 flex justify-center pointer-events-none"
       >
-        <div className="about-reveal pointer-events-auto w-full max-w-[1400px] border border-white/20 bg-black/65 backdrop-blur-md">
+        <div className="about-reveal pointer-events-auto w-full max-w-[1400px] border border-white/15 bg-[#090c10]/80 backdrop-blur-xl">
           {/* Header */}
           <div className="px-4 sm:px-10 py-6 sm:py-8 border-b border-white/20 flex flex-wrap items-end justify-between gap-4">
             <div className="relative min-w-0">
@@ -396,7 +396,7 @@ export function AboutPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12">
             {/* Left Narrative Column */}
             <div className="lg:col-span-7 p-5 sm:p-10 border-b lg:border-b-0 lg:border-r border-white/20 flex flex-col justify-center">
-              <div className="space-y-5 font-mono text-xs sm:text-sm leading-relaxed text-white/85">
+              <div className="space-y-5 font-sans text-xs sm:text-sm leading-relaxed text-[#e2e8f0]/90">
                 <p className="text-white font-medium text-sm sm:text-base">
                   The Information and Communication Technology Society of Dharmaraja College, Kandy stands at the forefront of student-led digital innovation, engineering craft, and competitive computing.
                 </p>
@@ -422,7 +422,7 @@ export function AboutPage() {
                   <h3 className="font-ethnocentric text-xs sm:text-sm text-white uppercase mb-2 leading-snug">
                     {pillar.title}
                   </h3>
-                  <p className="font-mono text-[11px] sm:text-xs leading-relaxed text-white/75">
+                  <p className="font-sans text-[11px] sm:text-xs leading-relaxed text-[#e2e8f0]/75">
                     {pillar.description}
                   </p>
                 </div>
@@ -439,7 +439,7 @@ export function AboutPage() {
         id="the-keep"
         className="relative z-20 w-full pl-16 pr-3 sm:pl-20 sm:pr-8 md:pl-24 md:pr-12 pt-14 sm:pt-24 flex justify-center pointer-events-none"
       >
-        <div className="about-reveal pointer-events-auto w-full max-w-[1400px] border border-white/20 bg-black/65 backdrop-blur-md">
+        <div className="about-reveal pointer-events-auto w-full max-w-[1400px] border border-white/15 bg-[#090c10]/80 backdrop-blur-xl">
           {/* Header */}
           <div className="px-4 sm:px-10 py-6 sm:py-8 border-b border-white/20 flex flex-wrap items-end justify-between gap-4">
             <div className="relative min-w-0">
@@ -455,7 +455,7 @@ export function AboutPage() {
 
           {/* Narrative + 2x2 Key Metrics */}
           <div className="grid grid-cols-1 lg:grid-cols-12 border-b border-white/20">
-            <div className="lg:col-span-6 p-5 sm:p-10 border-b lg:border-b-0 lg:border-r border-white/20 flex flex-col justify-center space-y-5 font-mono text-xs sm:text-sm leading-relaxed text-white/85">
+            <div className="lg:col-span-6 p-5 sm:p-10 border-b lg:border-b-0 lg:border-r border-white/20 flex flex-col justify-center space-y-5 font-sans text-xs sm:text-sm leading-relaxed text-[#e2e8f0]/90">
               <p className="text-white font-medium text-sm sm:text-base">
                 SYNC26 is Dharmaraja College&apos;s annual inter-school ICT competition and technology showcase—engineered under the vision &ldquo;In Sync With The Future.&rdquo;
               </p>
@@ -489,49 +489,26 @@ export function AboutPage() {
             </div>
           </div>
 
-          {/* Flagship Sub-Experience Links (Odyssey + Aspect) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-white/20">
-            <div className="p-5 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-evergreen/20 to-transparent">
-              <div className="space-y-1.5">
-                <span className="font-mono text-[9px] tracking-[0.22em] text-mint-leaf uppercase block">
-                  FLAGSHIP INTER-SCHOOL QUIZ
-                </span>
-                <h3 className="font-ethnocentric text-base sm:text-lg text-white uppercase">
-                  ODYSSEY
-                </h3>
-                <p className="font-mono text-xs text-white/75 max-w-md">
-                  Three-stage ICT quiz culminating in a live championship showdown on stage.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => navigateTo('odyssey')}
-                className="shrink-0 min-h-[42px] px-4 py-2 border border-mint-leaf/50 bg-mint-leaf/10 hover:bg-mint-leaf hover:text-black text-mint-leaf font-mono text-[10px] tracking-[0.2em] uppercase transition-colors cursor-pointer"
-              >
-                EXPLORE ODYSSEY →
-              </button>
+          {/* Flagship Sub-Experience Link (Odyssey) */}
+          <div className="p-5 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-evergreen/20 to-transparent">
+            <div className="space-y-1.5">
+              <span className="font-mono text-[9px] tracking-[0.22em] text-mint-leaf uppercase block">
+                FLAGSHIP INTER-SCHOOL QUIZ
+              </span>
+              <h3 className="font-ethnocentric text-base sm:text-lg text-white uppercase">
+                ODYSSEY
+              </h3>
+              <p className="font-mono text-xs text-white/75 max-w-md">
+                Three-stage ICT quiz culminating in a live championship showdown on stage.
+              </p>
             </div>
-
-            <div className="p-5 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-evergreen/20 to-transparent">
-              <div className="space-y-1.5">
-                <span className="font-mono text-[9px] tracking-[0.22em] text-mint-leaf uppercase block">
-                  OFFICIAL ESPORTS CHAMPIONSHIP
-                </span>
-                <h3 className="font-ethnocentric text-base sm:text-lg text-white uppercase">
-                  ASPECT
-                </h3>
-                <p className="font-mono text-xs text-white/75 max-w-md">
-                  Tactical Call of Duty 3 school tournament brackets and live finale combat.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => navigateTo('aspect')}
-                className="shrink-0 min-h-[42px] px-4 py-2 border border-mint-leaf/50 bg-mint-leaf/10 hover:bg-mint-leaf hover:text-black text-mint-leaf font-mono text-[10px] tracking-[0.2em] uppercase transition-colors cursor-pointer"
-              >
-                EXPLORE ASPECT →
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => navigateTo('odyssey')}
+              className="shrink-0 min-h-[42px] px-4 py-2 border border-mint-leaf/50 bg-mint-leaf/10 hover:bg-mint-leaf hover:text-black text-mint-leaf font-mono text-[10px] tracking-[0.2em] uppercase transition-colors cursor-pointer"
+            >
+              EXPLORE ODYSSEY →
+            </button>
           </div>
         </div>
       </section>
@@ -543,7 +520,7 @@ export function AboutPage() {
         id="factions"
         className="relative z-20 w-full pl-16 pr-3 sm:pl-20 sm:pr-8 md:pl-24 md:pr-12 pt-14 sm:pt-24 flex justify-center pointer-events-none"
       >
-        <div className="about-reveal pointer-events-auto w-full max-w-[1400px] border border-white/20 bg-black/65 backdrop-blur-md">
+        <div className="about-reveal pointer-events-auto w-full max-w-[1400px] border border-white/15 bg-[#090c10]/80 backdrop-blur-xl">
           {/* Header */}
           <div className="px-4 sm:px-10 py-6 sm:py-8 border-b border-white/20 flex flex-wrap items-end justify-between gap-4">
             <div className="relative min-w-0">
@@ -575,7 +552,7 @@ export function AboutPage() {
                       {item.title}
                     </h3>
 
-                    <p className="font-mono text-[11px] sm:text-xs leading-relaxed text-white/75">
+                    <p className="font-sans text-[11px] sm:text-xs leading-relaxed text-[#e2e8f0]/75">
                       {item.description}
                     </p>
                   </div>
@@ -610,7 +587,7 @@ export function AboutPage() {
                     key={step.phase}
                     className={`relative p-5 sm:p-6 border transition-all duration-300 ${
                       isFinale
-                        ? 'border-mint-leaf/55 bg-gradient-to-br from-evergreen/55 via-black/80 to-black/95 shadow-[0_0_28px_rgba(65,210,162,0.14)]'
+                        ? 'border-mint-leaf/55 bg-gradient-to-br from-evergreen/55 via-black/80 to-black/95 shadow-[0_0_28px_rgba(40,216,113,0.14)]'
                         : 'border-white/15 bg-white/[0.02] hover:border-mint-leaf/40'
                     }`}
                   >
@@ -627,7 +604,7 @@ export function AboutPage() {
                       {step.title}
                     </h3>
 
-                    <p className="font-mono text-[11px] sm:text-xs leading-relaxed text-white/75">
+                    <p className="font-sans text-[11px] sm:text-xs leading-relaxed text-[#e2e8f0]/75">
                       {step.detail}
                     </p>
                   </div>
@@ -650,7 +627,7 @@ export function AboutPage() {
           <div className="pointer-events-none absolute -bottom-px -right-px w-5 h-5 border-b-2 border-r-2 border-mint-leaf" />
 
           {/* Subtle Radial Glow */}
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_50%,rgba(65,210,162,0.16)_0%,transparent_65%)]" />
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_50%,rgba(40,216,113,0.16)_0%,transparent_65%)]" />
 
           <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
             <div className="space-y-4 max-w-2xl">
@@ -666,7 +643,7 @@ export function AboutPage() {
               <button
                 type="button"
                 onClick={() => navigateTo('registrations')}
-                className="group relative min-h-[48px] bg-mint-leaf hover:bg-white text-black font-ethnocentric text-xs sm:text-sm tracking-[0.16em] uppercase px-7 sm:px-9 py-4 transition-all duration-300 cursor-pointer shadow-[0_0_35px_rgba(65,210,162,0.35)] hover:shadow-[0_0_45px_rgba(255,255,255,0.5)] flex items-center justify-center gap-3"
+                className="group relative min-h-[48px] bg-mint-leaf hover:bg-white text-black font-ethnocentric text-xs sm:text-sm tracking-[0.16em] uppercase px-7 sm:px-9 py-4 transition-all duration-300 cursor-pointer shadow-[0_0_35px_rgba(40,216,113,0.35)] hover:shadow-[0_0_45px_rgba(255,255,255,0.5)] flex items-center justify-center gap-3"
                 style={{
                   clipPath:
                     'polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%)',

@@ -32,3 +32,33 @@ export function isMobileViewport(): boolean {
   if (typeof window === 'undefined') return false;
   return window.innerWidth < 768 || isCoarseDevice();
 }
+
+let cachedLowEnd: boolean | null = null;
+
+export function isLowEndDevice(): boolean {
+  if (cachedLowEnd !== null) return cachedLowEnd;
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
+
+  const nav = navigator as Navigator & {
+    deviceMemory?: number;
+    connection?: { saveData?: boolean; effectiveType?: string };
+  };
+
+  const cores = nav.hardwareConcurrency || 4;
+  const memory = nav.deviceMemory;
+  const saveData = Boolean(nav.connection?.saveData);
+  const slowNet =
+    nav.connection?.effectiveType === '2g' || nav.connection?.effectiveType === 'slow-2g';
+  const prefersReduced =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  cachedLowEnd =
+    prefersReduced ||
+    saveData ||
+    slowNet ||
+    cores <= 4 ||
+    (typeof memory === 'number' && memory <= 4);
+
+  return cachedLowEnd;
+}

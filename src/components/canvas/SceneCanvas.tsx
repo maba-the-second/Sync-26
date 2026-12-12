@@ -1,29 +1,35 @@
-import { Suspense, useEffect } from 'react';
+import { Suspense, useEffect, useMemo } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { Environment } from '@react-three/drei';
 import { setConsoleFunction } from 'three';
 import { CameraRig } from './CameraRig';
 import { WorldScene } from './WorldScene';
 import { useAppStore } from '../../store/useAppStore';
+import { isLowEndDevice, isMobileViewport } from './frameUtils';
 
 setConsoleFunction((type, message, ...params) => {
   if (type === 'warn' && message.startsWith('THREE.Clock: This module has been deprecated')) return;
   console[type](message, ...params);
 });
-const IDLE_FPS = 30;
-const ACTIVE_FPS = 60;
 
-function FrameGovernor() {
+function FrameGovernor({ lowEnd }: { lowEnd: boolean }) {
   const invalidate = useThree((state) => state.invalidate);
 
   useEffect(() => {
     let raf = 0;
     let last = 0;
+    const idleFps = lowEnd ? 24 : 30;
+    const activeFps = lowEnd ? 40 : 60;
 
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
 
-      const targetFps = useAppStore.getState().isHolding ? ACTIVE_FPS : IDLE_FPS;
+      // Pause 3D rendering completely while tab is hidden or a fullscreen registration modal covers the canvas
+      if (document.hidden || document.querySelector('[data-competition-portal-open]')) {
+        return;
+      }
+
+      const targetFps = useAppStore.getState().isHolding ? activeFps : idleFps;
       if (now - last < 1000 / targetFps - 1) return;
       last = now;
       invalidate();
@@ -31,32 +37,43 @@ function FrameGovernor() {
 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [invalidate]);
+  }, [invalidate, lowEnd]);
 
   return null;
 }
 
 export function SceneCanvas() {
+  const lowEnd = useMemo(() => isLowEndDevice(), []);
+  const mobile = useMemo(() => isMobileViewport(), []);
+  const useLightPath = lowEnd || mobile;
+
   return (
     <Canvas
       frameloop="demand"
-      dpr={[1, 1.25]}
-      camera={{ position: [0, 0, 5], fov: 45 }}
-      gl={{ stencil: true, antialias: true, powerPreference: 'high-performance' }}
+      dpr={useLightPath ? [1, 1] : [1, 1.25]}
+      camera={{ position: [0, 0, 7.8], fov: 45 }}
+      gl={{
+        stencil: true,
+        antialias: !lowEnd,
+        powerPreference: lowEnd ? 'low-power' : 'high-performance',
+      }}
     >
-      <color attach="background" args={['#050505']} />
-      <fog attach="fog" args={['#050505', 5, 14]} />
+      <color attach="background" args={['#05080a']} />
+      <fog attach="fog" args={['#05080a', 7.8, 18]} />
 
-      <ambientLight intensity={0.6} color="#ffffff" />
+      <ambientLight intensity={useLightPath ? 0.85 : 0.6} color="#ffffff" />
       <directionalLight position={[5, 5, 5]} intensity={2.2} color="#ffffff" />
-      <pointLight position={[-4, -3, 2]} intensity={2.0} color="#41D2A2" />
-      <pointLight position={[3, -2, -2]} intensity={1.4} color="#178966" />
+      {useLightPath && <directionalLight position={[-4, 4, -3]} intensity={1.1} color="#a7f3d0" />}
+      <pointLight position={[-4, -3, 2]} intensity={2.3} color="#28D871" />
+      <pointLight position={[3, -2, -2]} intensity={1.7} color="#10B981" />
 
-      <Suspense fallback={null}>
-        <Environment preset="city" />
-      </Suspense>
+      {!useLightPath && (
+        <Suspense fallback={null}>
+          <Environment preset="city" />
+        </Suspense>
+      )}
 
-      <FrameGovernor />
+      <FrameGovernor lowEnd={useLightPath} />
       <CameraRig />
       <WorldScene />
     </Canvas>

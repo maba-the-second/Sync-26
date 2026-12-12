@@ -1,0 +1,1864 @@
+/* ==========================================================================
+   MOBILE EXPERIENCE ENHANCEMENTS (Scoped strictly to mobile / < 768px)
+   Desktop layout, typography & visuals remain 100% untouched.
+   ========================================================================== */
+
+@media (pointer: coarse) {
+  button,
+  a,
+  .hud-nav-item,
+  .nav-link,
+  .chamfer-button,
+  .specular-button {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Tap-to-colorize feedback on Scene 04 grayscale collage cards */
+  #finale-piece-1.mobile-colorized,
+  #finale-piece-2.mobile-colorized,
+  #finale-piece-3.mobile-colorized {
+    filter: grayscale(0) !important;
+  }
+}
+
+/* ==========================================================================
+   MOBILE SECTION 001: SRI LANKA'S LEADING ICT EXPERIENCE (srilankas.tsx)
+   Token-driven precision layout (--s001-pad, --s001-gap, --s001-chamfer)
+   ========================================================================== */
+#mobile-srilankas-stage {
+  --s001-pad: 12px;
+  --s001-gap: 9px;
+  --s001-chamfer: 12px;
+  perspective: 950px;
+  padding-top: max(8px, env(safe-area-inset-top));
+  padding-right: var(--s001-pad);
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  padding-left: var(--s001-pad);
+  gap: var(--s001-gap);
+}
+
+#mobile-srilankas-stage .mobile-s001-index {
+  margin-bottom: 2px;
+}
+
+#mobile-srilankas-stage .mobile-s001-tick {
+  display: inline-block;
+  width: 5px;
+  height: 10px;
+  background: rgba(203, 213, 225, 0.28);
+  transform: skewX(-22deg);
+}
+
+#mobile-srilankas-stage .mobile-s001-tick.is-active {
+  background: #3ddf96;
+  box-shadow: 0 0 8px rgba(61, 223, 150, 0.65);
+}
+
+#mobile-srilankas-stage .mobile-srilankas-headline {
+  font-family: 'Ethnocentric', 'Ethnocentric Rg', 'Orbitron', sans-serif;
+  font-weight: 700;
+  line-height: 0.94;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 2px 0 2px;
+  width: 100%;
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.72);
+}
+
+#mobile-srilankas-stage .mobile-s001-hl-line {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  white-space: nowrap;
+  line-height: 0.94;
+}
+
+#mobile-srilankas-stage .mobile-s001-hl-line--1 {
+  font-size: clamp(1.55rem, 10.4vw, 2.8rem);
+}
+
+#mobile-srilankas-stage .mobile-s001-hl-line--2 {
+  font-size: clamp(0.8rem, 5.2vw, 1.45rem);
+}
+
+/* Equal-Height Chamfered 2-Column Tile Grid */
+#mobile-srilankas-stage .mobile-s001-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s001-gap);
+  align-items: stretch;
+  min-height: 0;
+}
+
+#mobile-srilankas-stage .mobile-s001-left-col {
+  display: grid;
+  grid-template-rows: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: var(--s001-gap);
+  height: 100%;
+  min-height: 0;
+}
+
+/* Shared Precision Chamfer Frame (clip-path + 1px inset border plate + single thin #3DDF96 accent line) */
+#mobile-srilankas-stage .s001-tile {
+  --c: var(--s001-chamfer, 12px);
+  --bw: 1px;
+  position: relative;
+  background: rgba(226, 232, 240, 0.24);
+  clip-path: polygon(
+    var(--c) 0,
+    100% 0,
+    100% calc(100% - var(--c)),
+    calc(100% - var(--c)) 100%,
+    0 100%,
+    0 var(--c)
+  );
+  isolation: isolate;
+}
+
+/* Single thin #3DDF96 accent edge integrated flush into the 1px chamfer border */
+#mobile-srilankas-stage .s001-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+#mobile-srilankas-stage .s001-tile--video::before {
+  background: linear-gradient(
+    135deg,
+    #3ddf96 0%,
+    #3ddf96 22%,
+    rgba(61, 223, 150, 0) 34%
+  );
+}
+
+#mobile-srilankas-stage .s001-tile--emblem::before {
+  background: linear-gradient(
+    315deg,
+    #3ddf96 0%,
+    #3ddf96 22%,
+    rgba(61, 223, 150, 0) 34%
+  );
+}
+
+#mobile-srilankas-stage .s001-tile--portrait::before {
+  background: linear-gradient(
+    225deg,
+    #3ddf96 0%,
+    #3ddf96 18%,
+    rgba(61, 223, 150, 0) 28%
+  );
+}
+
+#mobile-srilankas-stage .s001-tile__inner {
+  position: absolute;
+  inset: var(--bw);
+  z-index: 2;
+  --ci: calc(var(--c) - 0.42px);
+  clip-path: polygon(
+    var(--ci) 0,
+    100% 0,
+    100% calc(100% - var(--ci)),
+    calc(100% - var(--ci)) 100%,
+    0 100%,
+    0 var(--ci)
+  );
+  overflow: hidden;
+}
+
+/* Moving Near-Black to #1C312C Gradient Emblem Card Surface (behind Bright Green Metallic Logo) */
+#mobile-srilankas-stage .mobile-emblem-surface {
+  background: linear-gradient(
+    130deg,
+    #060b0a 0%,
+    #0d1917 24%,
+    #1c312c 50%,
+    #09110f 76%,
+    #1c312c 100%
+  );
+  background-size: 260% 260%;
+  animation: mobileEmblemBgMove 7.5s ease-in-out infinite alternate;
+  box-shadow: inset 0 0 24px rgba(28, 49, 44, 0.55);
+}
+
+@keyframes mobileEmblemBgMove {
+  0% {
+    background-position: 0% 15%;
+  }
+  50% {
+    background-position: 100% 55%;
+  }
+  100% {
+    background-position: 20% 100%;
+  }
+}
+
+#mobile-srilankas-stage .mobile-emblem-aura {
+  background: radial-gradient(
+    circle,
+    rgba(28, 49, 44, 0.78) 0%,
+    rgba(61, 223, 150, 0.14) 48%,
+    transparent 76%
+  );
+}
+
+#mobile-srilankas-stage .mobile-emblem-surface .metallic-paint-fallback,
+#mobile-srilankas-stage .mobile-emblem-fallback-green {
+  filter: brightness(0) saturate(100%) invert(74%) sepia(56%) saturate(620%) hue-rotate(96deg) brightness(102%) contrast(98%) drop-shadow(0 0 10px rgba(61, 223, 150, 0.45));
+}
+
+/* Classic Floating Circular Play Logo + WATCH NOW CTA */
+#mobile-srilankas-stage .s001-watch-classic {
+  background: none;
+  border: 0;
+  outline: none;
+  padding: 2px 0;
+}
+
+#mobile-srilankas-stage .s001-watch-play {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(2, 6, 23, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+}
+
+#mobile-srilankas-stage .s001-watch-label {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  line-height: 1.1;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.72);
+}
+
+/* Justified Body Copy with Clean Safe-Area Breathing Space */
+#mobile-srilankas-stage .mobile-lore-wrap {
+  position: relative;
+  padding-top: 2px;
+  padding-bottom: 4px;
+}
+
+#mobile-srilankas-stage #lore {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: 100%;
+  margin: 0;
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(10.5px, 2.95vw, 12px);
+  line-height: 1.48;
+  font-weight: 400;
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  letter-spacing: 0.005em;
+  color: rgba(235, 241, 248, 0.94);
+}
+
+/* ==========================================================================
+   MULTI-PLANE 3D GYROSCOPE DEPTH & PARALLAX TILT ON ALL TILES (Mobile Only)
+   ========================================================================== */
+html.kpr-mobile #mobile-srilankas-stage .mobile-gyro-glow {
+  translate: calc(var(--smart-gyro-x, 0) * 30px) calc(var(--smart-gyro-y, 0) * 22px);
+  will-change: translate;
+}
+
+html.kpr-mobile #mobile-srilankas-stage .compass-rotate {
+  translate: calc(var(--smart-gyro-x, 0) * -22px) calc(var(--smart-gyro-y, 0) * -18px);
+  will-change: transform, translate;
+}
+
+html.kpr-mobile #mobile-srilankas-stage .mobile-gyro-hud,
+html.kpr-mobile #mobile-srilankas-stage .mobile-srilankas-headline,
+html.kpr-mobile #mobile-srilankas-stage .mobile-gyro-lore {
+  translate: none;
+}
+
+html.kpr-mobile #mobile-srilankas-stage .mobile-tile-tilt {
+  transform: perspective(760px)
+    rotateX(calc(var(--smart-gyro-rx, 0deg) * 0.62))
+    rotateY(calc(var(--smart-gyro-ry, 0deg) * 0.62));
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+html.kpr-mobile #mobile-srilankas-stage .mobile-gyro-crest-sheen {
+  background: linear-gradient(
+    125deg,
+    transparent 24%,
+    rgba(61, 223, 150, 0.14) 48%,
+    rgba(255, 255, 255, 0.1) 52%,
+    transparent 74%
+  );
+  transform: translate3d(
+    calc(var(--smart-gyro-x, 0) * 38%),
+    calc(var(--smart-gyro-y, 0) * 28%),
+    0
+  );
+  opacity: calc(0.28 + var(--smart-gyro-mag, 0) * 0.45);
+  will-change: transform, opacity;
+}
+
+html.kpr-mobile #mobile-srilankas-stage .mobile-gyro-crest-glow {
+  translate: calc(var(--smart-gyro-x, 0) * 12px) calc(var(--smart-gyro-y, 0) * 10px);
+}
+
+html.kpr-mobile #mobile-srilankas-stage .mobile-gyro-crest-emblem {
+  translate: calc(var(--smart-gyro-x, 0) * -10px) calc(var(--smart-gyro-y, 0) * -8px);
+  will-change: translate;
+}
+
+/* Keep the giant footer SYNC wordmark rock-steady with zero gyro jiggle */
+html.kpr-mobile #reveal-runway:not(.mf-runway) #wordmark {
+  translate: none;
+  transform: none;
+}
+html.kpr-mobile #reveal-runway.mf-runway #wordmark {
+  translate: none;
+}
+
+@keyframes mobileSiteGreenGlitch {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(-2px, 1px, 0) skewX(-0.5deg); }
+  55% { transform: translate3d(2px, -1px, 0) skewX(0.45deg); }
+  80% { transform: translate3d(-1px, 0, 0); }
+}
+
+body.ict-hover-active #mobile-srilankas-stage {
+  animation: mobileSiteGreenGlitch 0.42s infinite steps(2, end);
+}
+
+body.ict-hover-active #mobile-srilankas-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(40, 216, 113, 0.14) 0,
+    rgba(40, 216, 113, 0.14) 2px,
+    transparent 2px,
+    transparent 6px
+  );
+  animation: greenScanFlicker 0.22s infinite steps(2, end);
+}
+
+body.ict-hover-active #mobile-srilankas-stage .mobile-srilankas-headline {
+  text-shadow: -2px 0 rgba(40, 216, 113, 0.85), 2px 0 rgba(94, 234, 212, 0.75);
+}
+
+/* ==========================================================================
+   BESPOKE MOBILE PORTRAIT EXPERIENCE TYPOGRAPHY & LAYOUT
+   Gives portrait handheld users a distinct, editorial, high-legibility experience.
+   Mobile landscape uses the desktop/tablet layout rules below instead.
+   ========================================================================== */
+@media (max-width: 767px) and (orientation: portrait) {
+  /* Prevent mobile browser bar resize jank on sticky scroll tracks */
+  html.kpr-mobile #hero-sticky-stage,
+  html.kpr-mobile #sticky-viewport {
+    height: var(--app-dvh, 100svh);
+  }
+
+  /* Safe-area awareness for notched / dynamic-island phones (classic 44px upper bar + persistent 36px left rail) */
+  html.kpr-mobile #top-hud {
+    padding-top: env(safe-area-inset-top, 0px);
+    height: calc(2.75rem + env(safe-area-inset-top, 0px));
+  }
+
+  html.kpr-mobile #section-two-reveal-layer {
+    padding-top: calc(2.75rem + env(safe-area-inset-top, 0px));
+    padding-left: 36px;
+  }
+
+  /* Classic Persistent Slim Left Utility Rail (36px) */
+  html.kpr-mobile #left-hud {
+    top: calc(2.75rem + env(safe-area-inset-top, 0px));
+    width: 36px;
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Refined mobile HUD nav spacing & centered logo */
+  #top-hud-nav {
+    gap: 0.75rem;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+  }
+
+  #top-hud-nav .hud-nav-item {
+    position: absolute;
+    left: 50%;
+    top: calc(50% + env(safe-area-inset-top, 0px) * 0.5);
+    transform: translate3d(-50%, -50%, 0);
+  }
+
+  /* Hero foreground scroll prompt: bolder mobile legibility */
+  #hero-foreground-ui p,
+  #hero-foreground-ui span {
+    letter-spacing: 0.22em;
+  }
+
+  /* Balanced mobile cosmic parallax track so Beat 4 transitions cleanly into the 3D card flip */
+  #cosmic-track {
+    height: 460vh;
+  }
+
+  /* Cosmic Crystal Spatial Narrative: crisp mobile readability, normal blend mode, centered safely right of 36px left rail */
+  .bg-story-node {
+    left: calc(50% + 18px) !important;
+    text-align: center !important;
+    width: min(calc(100vw - 56px), 340px);
+    padding: 0 0.5rem;
+    mix-blend-mode: normal !important;
+    font-family: 'Montserrat', sans-serif;
+  }
+
+  .bg-story-tag {
+    justify-content: center;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: rgba(110, 231, 183, 0.95);
+    margin-bottom: 6px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+  }
+
+  .bg-story-tag::before {
+    width: 10px;
+    background: linear-gradient(90deg, transparent, rgba(110, 231, 183, 0.85));
+  }
+
+  .bg-story-title {
+    font-size: clamp(13px, 3.8vw, 16.5px);
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: 0.1em;
+    color: rgba(244, 255, 250, 0.96);
+    text-shadow:
+      0 1px 4px rgba(0, 0, 0, 0.98),
+      0 4px 18px rgba(0, 0, 0, 0.92),
+      0 0 26px rgba(16, 185, 129, 0.42);
+  }
+
+  .bg-story-title.is-apex {
+    font-size: clamp(15px, 4.4vw, 19.5px);
+    font-weight: 600;
+    line-height: 1.42;
+    letter-spacing: 0.12em;
+    color: rgba(248, 255, 252, 0.98);
+  }
+
+  .bg-story-title b {
+    font-weight: 800;
+    color: #ffffff;
+    text-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.98),
+      0 0 24px rgba(52, 211, 153, 0.65);
+  }
+
+  .bg-cursor {
+    background: rgba(110, 231, 183, 0.95);
+  }
+
+  /* Arenas Overlays (Scenes 01, 02, 03): centered safely right of 36px left rail */
+  #overlay-1,
+  #overlay-2,
+  #overlay-3 {
+    left: 36px;
+    right: 0;
+    padding-left: 0.65rem;
+    padding-right: 0.65rem;
+    padding-bottom: calc(2.15rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  #overlay-1 > div,
+  #overlay-2 > div,
+  #overlay-3 > div {
+    max-width: 100%;
+    margin-bottom: 1.35rem;
+  }
+
+  #overlay-1 p,
+  #overlay-2 p,
+  #overlay-3 p {
+    font-size: clamp(8.2px, 2.32vw, 11.5px);
+    line-height: 1.65;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: #ffffff;
+    white-space: nowrap;
+    margin: 0;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.92);
+  }
+
+  #overlay-3 p.scene3-text-shadow {
+    text-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.98),
+      0 3px 12px rgba(0, 0, 0, 0.95),
+      0 6px 26px rgba(0, 0, 0, 0.9),
+      0 0 32px rgba(0, 0, 0, 0.75);
+  }
+
+  #overlay-1 p:nth-child(2),
+  #overlay-2 p:nth-child(2) {
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  .specular-button--lg {
+    padding: 15px 32px;
+    font-size: 0.82rem;
+    letter-spacing: 0.2em;
+    min-height: 50px;
+  }
+
+  /* Scene 04 Finale Collage: crisp mobile scale safely clearing left rail (Ethnocentric) */
+  #register-bg-word span {
+    font-family: 'Ethnocentric', 'Ethnocentric Rg', 'Orbitron', sans-serif;
+    font-size: 8.8vw;
+    letter-spacing: 0.01em;
+  }
+
+  /* Mobile 3D Cosmic -> Card 1 flip: eliminate expensive border-radius CSS transition & heavy blur shadows that stall first-time GPU rasterization */
+  .cosmic-stage {
+    transition: none !important;
+  }
+
+  .cosmic-stage.is-card-flipping {
+    border-radius: 16px;
+    box-shadow:
+      0 18px 42px -12px rgba(0, 0, 0, 0.72),
+      0 0 0 1px rgba(110, 231, 183, 0.22);
+  }
+
+  .portal-back-card {
+    box-shadow:
+      0 18px 42px -12px rgba(0, 0, 0, 0.72),
+      inset 0 0 16px rgba(16, 185, 129, 0.1);
+  }
+
+  /* Legacy Footer Reveal fallback (scoped off .mf-runway so tailored mobile footer owns its exact layout) */
+  .reveal-runway:not(.mf-runway) {
+    height: 136svh;
+  }
+
+  .reveal-runway:not(.mf-runway) .reveal-stage {
+    height: var(--app-dvh, 100svh);
+    min-height: 0;
+  }
+
+  .reveal-runway:not(.mf-runway) .wordmark-layer {
+    padding: 0 3vw calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .footer-shell .nav-link {
+    font-size: clamp(1.15rem, 5.2vw, 1.45rem);
+    line-height: 1.35;
+  }
+
+  .footer-shell .phone-link {
+    font-size: clamp(1.1rem, 4.8vw, 1.35rem);
+  }
+
+  .footer-shell .chamfer-button {
+    min-height: 46px;
+    font-size: 0.78rem;
+  }
+
+  /* Remove legacy desktop footer console on mobile only when not using .mf-runway */
+  .reveal-runway:not(.mf-runway) #console-toggle,
+  .reveal-runway:not(.mf-runway) #console {
+    display: none !important;
+  }
+
+  /* Compact spacing on short landscape phones */
+  @media (max-height: 540px) {
+    #mobile-srilankas-stage {
+      gap: 0.25rem;
+      padding-top: 0.25rem;
+      padding-bottom: 0.35rem;
+    }
+
+    #mobile-srilankas-stage .mobile-srilankas-headline {
+      padding-top: 0;
+      padding-bottom: 0.125rem;
+    }
+
+    #mobile-srilankas-stage .mobile-srilankas-headline > span:first-child {
+      font-size: clamp(1.12rem, 6.8cqi, 1.65rem) !important;
+    }
+
+    #mobile-srilankas-stage .mobile-srilankas-headline > span:last-child {
+      font-size: clamp(0.58rem, 3.45cqi, 0.88rem) !important;
+      margin-top: 0.1rem;
+    }
+
+    #mobile-srilankas-stage #lore {
+      font-size: 9.25px;
+      line-height: 1.34;
+    }
+  }
+
+  /* Eco tier: lighter glass blur to preserve 60fps on entry-level mobile GPUs */
+  html.kpr-mobile-tier-eco #top-hud.hud-frosted,
+  html.kpr-mobile-tier-eco #left-hud.hud-frosted {
+    backdrop-filter: blur(10px) saturate(125%);
+    -webkit-backdrop-filter: blur(10px) saturate(125%);
+  }
+
+  html.kpr-mobile-tier-eco .specular-button {
+    -webkit-backdrop-filter: blur(10px) saturate(135%);
+    backdrop-filter: blur(10px) saturate(135%);
+  }
+
+  html.kpr-mobile-tier-eco .film-grain-overlay {
+    animation: none;
+    opacity: 0.04;
+  }
+}
+
+/* ==========================================================================
+   MOBILE SCENE 02: GAMERS MULTI-LAYER GYRO PARALLAX (gamingMobile.tsx)
+   Replaces the Scene 02 GIF on mobile with layered PNG depth, drifting smoke,
+   dynamic 3D rim light, razor diagonal light sweep & alternating hand lights.
+   ========================================================================== */
+.gaming-m-stage {
+  --lx: 27%;
+  --ly: 63%;
+  --rx: 73%;
+  --ry: 63%;
+  --light-size: 20%;
+  --blink: 2s;
+  --boost: 0;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #000000;
+}
+
+.gaming-m-layer {
+  position: absolute;
+  top: -9%;
+  left: -9%;
+  width: 118%;
+  height: 118%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center center;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  will-change: transform;
+}
+
+.gaming-m-l34 {
+  z-index: 10;
+}
+
+.gaming-m-smoke {
+  z-index: 15;
+  opacity: 0.14;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse 85% 42% at 20% 82%, rgba(210, 228, 255, 0.9) 0%, transparent 72%),
+    radial-gradient(ellipse 90% 46% at 78% 76%, rgba(190, 215, 245, 0.85) 0%, transparent 75%),
+    radial-gradient(ellipse 100% 50% at 50% 92%, rgba(225, 238, 255, 0.85) 0%, transparent 78%);
+  background-size: 160% 120%;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 42%, rgba(0, 0, 0, 0.55) 62%, #000 84%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 42%, rgba(0, 0, 0, 0.55) 62%, #000 84%, #000 100%);
+  filter: blur(22px);
+  animation: gamingMSmokeDrift 9s ease-in-out infinite alternate;
+}
+
+@keyframes gamingMSmokeDrift {
+  0%   { background-position: 0% 100%, 100% 90%, 20% 100%; }
+  50%  { background-position: 55% 88%, 45% 100%, 75% 92%; }
+  100% { background-position: 100% 96%, 0% 85%, 40% 100%; }
+}
+
+.gaming-m-l32 {
+  z-index: 20;
+  filter:
+    drop-shadow(-3px -2px 4px rgba(110, 245, 165, 0.08))
+    drop-shadow(6px 6px 12px rgba(0, 0, 0, 0.42));
+}
+
+.gaming-m-l31 {
+  z-index: 30;
+  mix-blend-mode: screen;
+  will-change: transform, -webkit-mask-position, mask-position;
+  filter: brightness(1.95) contrast(1.22) saturate(1.28);
+  -webkit-mask-image: linear-gradient(
+    112deg,
+    transparent 0%,
+    transparent 45%,
+    rgba(0, 0, 0, 0.25) 48%,
+    rgba(0, 0, 0, 1) 50%,
+    rgba(0, 0, 0, 0.25) 52%,
+    transparent 55%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    112deg,
+    transparent 0%,
+    transparent 45%,
+    rgba(0, 0, 0, 0.25) 48%,
+    rgba(0, 0, 0, 1) 50%,
+    rgba(0, 0, 0, 0.25) 52%,
+    transparent 55%,
+    transparent 100%
+  );
+  -webkit-mask-size: 260% 260%;
+  mask-size: 260% 260%;
+  animation: gamingMThinLightSweep 2.4s cubic-bezier(0.35, 0, 0.25, 1) infinite;
+}
+
+@keyframes gamingMThinLightSweep {
+  0% {
+    -webkit-mask-position: 100% 100%;
+    mask-position: 100% 100%;
+  }
+  100% {
+    -webkit-mask-position: 0% 0%;
+    mask-position: 0% 0%;
+  }
+}
+
+.gaming-m-hand {
+  z-index: 40;
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+  filter: brightness(2.15) saturate(1.3) drop-shadow(0 0 14px rgba(255, 220, 140, 0.85));
+  animation: gamingMHandBlink var(--blink) ease-in-out infinite;
+}
+
+.gaming-m-hand-left {
+  --mx: calc((var(--lx) + 9%) / 1.18);
+  --my: calc((var(--ly) + 9%) / 1.18);
+  -webkit-mask-image: radial-gradient(
+    circle at var(--mx) var(--my),
+    #000 0%,
+    rgba(0, 0, 0, 0.7) calc(var(--light-size) * 0.45),
+    transparent var(--light-size)
+  );
+  mask-image: radial-gradient(
+    circle at var(--mx) var(--my),
+    #000 0%,
+    rgba(0, 0, 0, 0.7) calc(var(--light-size) * 0.45),
+    transparent var(--light-size)
+  );
+}
+
+.gaming-m-hand-right {
+  --mx: calc((var(--rx) + 9%) / 1.18);
+  --my: calc((var(--ry) + 9%) / 1.18);
+  -webkit-mask-image: radial-gradient(
+    circle at var(--mx) var(--my),
+    #000 0%,
+    rgba(0, 0, 0, 0.7) calc(var(--light-size) * 0.45),
+    transparent var(--light-size)
+  );
+  mask-image: radial-gradient(
+    circle at var(--mx) var(--my),
+    #000 0%,
+    rgba(0, 0, 0, 0.7) calc(var(--light-size) * 0.45),
+    transparent var(--light-size)
+  );
+  animation-delay: calc(var(--blink) / -2);
+}
+
+@keyframes gamingMHandBlink {
+  0%   { opacity: 1; }
+  42%  { opacity: 1; }
+  55%  { opacity: 0.04; }
+  92%  { opacity: 0.04; }
+  100% { opacity: 1; }
+}
+
+/* Honor reduced-motion accessibility strictly across all mobile gyro layers */
+@media (prefers-reduced-motion: reduce) {
+  html.kpr-mobile #mobile-srilankas-stage .mobile-gyro-glow,
+  html.kpr-mobile #mobile-srilankas-stage .compass-rotate,
+  html.kpr-mobile #mobile-srilankas-stage .mobile-gyro-hud,
+  html.kpr-mobile #mobile-srilankas-stage .mobile-srilankas-headline,
+  html.kpr-mobile #mobile-srilankas-stage .mobile-tile-tilt,
+  html.kpr-mobile #mobile-srilankas-stage .mobile-gyro-crest-sheen,
+  html.kpr-mobile #mobile-srilankas-stage .mobile-gyro-crest-glow,
+  html.kpr-mobile #mobile-srilankas-stage .mobile-gyro-crest-emblem,
+  html.kpr-mobile #mobile-srilankas-stage .mobile-gyro-lore,
+  html.kpr-mobile #reveal-runway #wordmark {
+    translate: none !important;
+    transform: none !important;
+  }
+
+  .gaming-m-l31,
+  .gaming-m-smoke,
+  .gaming-m-hand {
+    animation: none !important;
+  }
+
+  .gaming-m-hand {
+    opacity: 0.6;
+  }
+}
+
+/* ==========================================================================
+   TABLET & MOBILE LANDSCAPE: SAFE SECTION 001 + DESKTOP EXPERIENCE WITH
+   TOP-FIRST SCROLL-PAN FRAMING
+   ========================================================================== */
+html.kpr-tablet #section-two-reveal-layer {
+  padding:
+    calc(3rem + env(safe-area-inset-top, 0px))
+    0
+    0
+    calc(4rem + env(safe-area-inset-left, 0px));
+}
+
+html.kpr-mobile-landscape #hero-sticky-stage,
+html.kpr-mobile-landscape #sticky-viewport {
+  height: var(--app-dvh, 100svh);
+}
+
+/* Compact desktop-style HUD rails for short landscape phones (clears notches & home bar) */
+html.kpr-mobile-landscape #top-hud {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  height: calc(2.5rem + env(safe-area-inset-top, 0px));
+}
+
+html.kpr-mobile-landscape #top-hud-toggle {
+  width: 2.5rem;
+}
+
+html.kpr-mobile-landscape #top-hud-nav .hud-nav-item img {
+  height: 2rem;
+  transform: none;
+}
+
+html.kpr-mobile-landscape #left-hud {
+  top: calc(2.5rem + env(safe-area-inset-top, 0px));
+  width: calc(2.5rem + env(safe-area-inset-left, 0px));
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* Section 001 (Sri Lanka's section): flush edge-to-edge backdrop matching Srilanakastab */
+html.kpr-mobile-landscape #section-two-reveal-layer {
+  padding:
+    calc(2.5rem + env(safe-area-inset-top, 0px))
+    0
+    0
+    calc(2.5rem + env(safe-area-inset-left, 0px));
+}
+
+html.kpr-mobile-landscape #stage #parallax-frame #layer-bottom,
+html.kpr-mobile-landscape #stage #parallax-frame #layer-top {
+  object-position: 20% 28% !important;
+}
+
+/* Hero Video & Scene 03: show upper part first (0%) and smoothly pan downward on scroll */
+html.kpr-mobile-landscape #hero-scroll-video {
+  object-position: 50% var(--ml-hero-pan-y, 0%) !important;
+}
+
+html.kpr-mobile-landscape .art-layer-3 {
+  object-position: 50% var(--ml-s3-pos-y, 0%);
+}
+
+/* Cosmic narrative & Arena overlays scaled cleanly for short landscape height */
+html.kpr-mobile-landscape .bg-story-node {
+  width: min(72vw, 560px);
+}
+
+html.kpr-mobile-landscape .bg-story-title {
+  font-size: clamp(10.5px, 1.55vw, 13.5px);
+}
+
+html.kpr-mobile-landscape .bg-story-title.is-apex {
+  font-size: clamp(11.5px, 1.7vw, 14.5px);
+}
+
+html.kpr-mobile-landscape #overlay-1,
+html.kpr-mobile-landscape #overlay-2,
+html.kpr-mobile-landscape #overlay-3 {
+  left: calc(2.5rem + env(safe-area-inset-left, 0px));
+  right: env(safe-area-inset-right, 0px);
+  padding-bottom: max(0.85rem, env(safe-area-inset-bottom, 0px));
+}
+
+html.kpr-mobile-landscape #overlay-1 .arena-overlay-copy,
+html.kpr-mobile-landscape #overlay-2 .arena-overlay-copy,
+html.kpr-mobile-landscape #overlay-3 .arena-overlay-copy {
+  margin-bottom: 0.65rem;
+}
+
+html.kpr-mobile-landscape #overlay-1 p,
+html.kpr-mobile-landscape #overlay-2 p,
+html.kpr-mobile-landscape #overlay-3 p {
+  font-size: clamp(9.5px, 1.45vw, 11.5px);
+  line-height: 1.45;
+}
+
+html.kpr-mobile-landscape .specular-button--lg {
+  padding: 10px 26px;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  min-height: 36px;
+}
+
+/* Scene 04 Finale Collage safe for short landscape screens */
+html.kpr-mobile-landscape #scene-4 {
+  padding-left: calc(3rem + env(safe-area-inset-left, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+  padding-top: 0.75rem;
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+}
+
+html.kpr-mobile-landscape #register-bg-word {
+  left: calc(2.5rem + env(safe-area-inset-left, 0px));
+  top: 5.5%;
+}
+
+html.kpr-mobile-landscape #register-bg-word span {
+  font-size: 7.4vw;
+}
+
+/* Desktop 4-column footer reveal safely fitted to short landscape phone height */
+html.kpr-mobile-landscape .reveal-runway {
+  height: 190svh;
+}
+
+html.kpr-mobile-landscape .reveal-stage {
+  height: var(--app-dvh, 100svh);
+  min-height: 0;
+}
+
+html.kpr-mobile-landscape .shutter-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: 1fr;
+}
+
+html.kpr-mobile-landscape .column {
+  padding: 14px 12px 14px;
+  border-bottom: 0;
+  border-right: 1px solid var(--line);
+}
+
+html.kpr-mobile-landscape .column:last-child {
+  border-right: 0;
+}
+
+html.kpr-mobile-landscape .column-heading {
+  font-size: 10.5px;
+  gap: 6px;
+}
+
+html.kpr-mobile-landscape .society-logos {
+  min-height: 28px;
+  margin-bottom: 10px;
+}
+
+html.kpr-mobile-landscape .society-logos img {
+  height: 30px;
+  max-width: 34px;
+}
+
+html.kpr-mobile-landscape .terminal-copy {
+  font-size: 7.5px;
+  line-height: 1.5;
+}
+
+html.kpr-mobile-landscape .file-list {
+  gap: 3px;
+  margin: 4px 0 8px 6px;
+}
+
+html.kpr-mobile-landscape #console-toggle,
+html.kpr-mobile-landscape #console {
+  display: none !important;
+}
+
+html.kpr-mobile-landscape .link-list {
+  gap: 5px;
+}
+
+html.kpr-mobile-landscape .nav-link {
+  font-size: 13px;
+}
+
+html.kpr-mobile-landscape .social-list .nav-link {
+  font-size: 14px;
+}
+
+html.kpr-mobile-landscape .contact-label {
+  font-size: 8.5px;
+  margin-bottom: 4px;
+}
+
+html.kpr-mobile-landscape .phone-link {
+  font-size: 13.5px;
+  margin-bottom: 12px;
+}
+
+html.kpr-mobile-landscape .chamfer-button {
+  min-width: 0;
+  min-height: 34px;
+  padding: 7px 12px;
+  font-size: 10px;
+}
+
+/* ==========================================================================
+   TAILORED 2-VIEW MOBILE FOOTER (MobileFooter.tsx — FULL PHONE FRAME ADAPT)
+   Exact UI & proportions from user HTML with 9:16 mockup border removed so it
+   automatically fills any phone viewport edge-to-edge.
+   ========================================================================== */
+section.reveal-runway.mf-runway {
+  --black: #000000;
+  --white: #f7f7f7;
+  --pure-white: #ffffff;
+  --line: rgba(255, 255, 255, 0.17);
+  --muted: rgba(255, 255, 255, 0.43);
+  --mono: "JetBrains Mono", monospace;
+
+  position: relative;
+  z-index: 50;
+  width: 100%;
+  height: calc(var(--app-dvh, 100svh) + 26vw);
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--mono);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mf-runway *,
+.mf-runway *::before,
+.mf-runway *::after {
+  box-sizing: border-box;
+}
+
+.mf-runway button,
+.mf-runway input {
+  font: inherit;
+}
+
+.mf-runway a {
+  color: inherit;
+}
+
+.mf-runway .mf-stage {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100svh;
+  height: var(--app-dvh, 100svh);
+  min-height: 0;
+  max-height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--black);
+}
+
+.mf-runway .mf-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  container-type: inline-size;
+  overflow: hidden;
+  background: var(--black);
+}
+
+/* Wordmark behind the four-column shutter, revealed cleanly to its exact height */
+.mf-runway .wordmark-layer {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0 3.5cqw 3.2cqw;
+  pointer-events: none;
+}
+
+.mf-runway .wordmark-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+  object-position: center bottom;
+  transform-origin: center bottom;
+  will-change: transform;
+  user-select: none;
+}
+
+.mf-runway .copyright {
+  position: absolute;
+  right: 4.5cqw;
+  bottom: 1.6%;
+  z-index: 3;
+  font: 500 2.5cqw/1 var(--mono);
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* Four-column shutter whose height contracts smoothly as user scrolls */
+.mf-runway .shutter {
+  --panel-height: 100%;
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--panel-height);
+  overflow: hidden;
+  background: var(--black);
+  border-bottom: 1px solid var(--line);
+  will-change: height;
+}
+
+/* Mobile-Grade 2x2 Grid Proportioned Fluidly to Phone Width */
+.mf-runway .shutter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 1fr 1fr;
+  width: 100%;
+  height: 100%;
+}
+
+.mf-runway .column {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 5.2cqw 4.5cqw 4.8cqw;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.mf-runway .column:nth-child(2) {
+  border-right: 0;
+}
+
+.mf-runway .column:nth-child(3) {
+  border-bottom: 0;
+}
+
+.mf-runway .column:nth-child(4) {
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.mf-runway .column-heading {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  margin: 0;
+  color: #f4f4f4;
+  font: 600 2.9cqw/1.1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.mf-runway .heading-square {
+  flex: 0 0 1.5cqw;
+  width: 1.5cqw;
+  height: 1.5cqw;
+  background: #fff;
+}
+
+.mf-runway .column-content {
+  margin-top: auto;
+}
+
+.mf-runway .society-logos {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 0 0 3.2cqw;
+  min-height: 9cqw;
+}
+
+.mf-runway .society-logos img {
+  display: block;
+  width: auto;
+  max-width: none;
+  height: 11cqw;
+  object-fit: contain;
+  filter: grayscale(1) brightness(1.8);
+}
+
+.mf-runway .logo-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0 0 3.2cqw;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.mf-runway .logo-button:active {
+  transform: scale(0.95);
+}
+
+.mf-runway .wheel-logo-button {
+  margin: 0 0 2.2cqw;
+}
+
+.mf-runway .wheel-logo-button .society-logos {
+  margin: 0;
+  min-height: 12.5cqw;
+}
+
+.mf-runway .wheel-logo-button .society-logos img {
+  height: 15.2cqw;
+}
+
+.mf-runway .terminal-copy {
+  color: var(--muted);
+  font: 400 1.85cqw/1.6 var(--mono);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.mf-runway .terminal-copy p {
+  margin: 0 0 0.8cqw;
+}
+
+.mf-runway .file-list {
+  display: grid;
+  gap: 1cqw;
+  margin: 1.4cqw 0 2cqw 0;
+  padding: 0;
+}
+
+.mf-runway .file-action {
+  width: fit-content;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.72);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.mf-runway .file-action:hover,
+.mf-runway .file-action:focus-visible {
+  color: #fff;
+}
+
+.mf-runway .console-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.4cqw;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  text-align: left;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.mf-runway .console-toggle:hover {
+  color: #fff;
+}
+
+.mf-runway .cursor {
+  width: 1.1cqw;
+  height: 2.2cqw;
+  background: #888;
+  animation: blink 1s steps(2, start) infinite;
+}
+
+.mf-runway .console {
+  display: none;
+  margin-top: 1.4cqw;
+  padding-top: 1.2cqw;
+  border-top: 1px solid var(--line);
+  background: transparent;
+}
+
+.mf-runway .console.is-open {
+  display: block;
+}
+
+.mf-runway .console-row {
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+  background: transparent;
+}
+
+.mf-runway .console-row span {
+  color: #ffffff;
+}
+
+.mf-runway .console input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #ffffff;
+  caret-color: #ffffff;
+  font: 400 1.85cqw/1.4 var(--mono);
+  text-transform: uppercase;
+}
+
+.mf-runway .console input::placeholder {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.mf-runway .console-feedback {
+  min-height: 1.4em;
+  margin: 1cqw 0 0;
+  color: #ffffff;
+}
+
+.mf-runway .terminal-copy [data-term-slot] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-height: 1.4em;
+}
+
+.mf-runway .terminal-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.4cqw;
+  font: inherit;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.mf-runway .terminal-pager-btn {
+  padding: 0 1.2cqw;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  font: inherit;
+  line-height: 1.35;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.mf-runway .terminal-pager-btn:hover,
+.mf-runway .terminal-pager-btn:focus-visible {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.mf-runway .terminal-pager-count {
+  min-width: 3ch;
+  text-align: center;
+  color: var(--muted);
+}
+.mf-runway .terminal-copy[data-term-theme="white"],
+.mf-runway .terminal-copy[data-term-theme="white"] .file-action,
+.mf-runway .terminal-copy[data-term-theme="white"] .console-toggle,
+.mf-runway .terminal-copy[data-term-theme="white"] .console-row span,
+.mf-runway .terminal-copy[data-term-theme="white"] .console input,
+.mf-runway .terminal-copy[data-term-theme="white"] .console-feedback,
+.mf-runway .terminal-copy[data-term-theme="white"] .terminal-pager,
+.mf-runway .terminal-copy[data-term-theme="white"] .terminal-pager-btn,
+.mf-runway .terminal-copy[data-term-theme="white"] .terminal-pager-count {
+  color: #ffffff;
+}
+.mf-runway .terminal-copy[data-term-theme="white"] .cursor {
+  background: #ffffff;
+}
+
+.mf-runway .link-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.8cqw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mf-runway .nav-link {
+  display: inline-block;
+  margin-left: -1cqw;
+  padding: 0.5cqw 1cqw;
+  color: #f4f4f4;
+  text-decoration: none;
+  font: 600 3.3cqw/1.15 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: color 0.16s ease, background 0.16s ease;
+}
+
+.mf-runway .nav-link:hover,
+.mf-runway .nav-link.active {
+  background: #fff;
+  color: #000;
+}
+
+.mf-runway .social-list {
+  gap: 2.2cqw;
+}
+
+.mf-runway .social-list .nav-link {
+  font-size: 3.4cqw;
+}
+
+.mf-runway .contact-label {
+  margin: 0 0 1.2cqw;
+  color: var(--muted);
+  font: 500 2.1cqw/1.3 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.mf-runway .phone-link {
+  display: inline-block;
+  margin-bottom: 3cqw;
+  color: #fff;
+  text-decoration: none;
+  font: 600 3.1cqw/1.2 var(--mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.mf-runway .chamfer-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.8cqw;
+  min-width: 0;
+  min-height: 7.5cqw;
+  padding: 2cqw 3cqw;
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  background: transparent;
+  color: #fff;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2.2cqw), calc(100% - 2.2cqw) 100%, 0 100%);
+  font: 600 2.3cqw/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+}
+
+.mf-runway .chamfer-button:hover,
+.mf-runway .chamfer-button:focus-visible {
+  background: #fff;
+  color: #000;
+  border-color: #fff;
+}
+
+.mf-runway .chamfer-button svg {
+  width: 2.6cqw;
+  height: 2.6cqw;
+  flex: 0 0 auto;
+}
+
+.mf-runway .heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2cqw;
+  width: 100%;
+}
+
+.mf-runway .discover-logos {
+  display: inline-flex;
+  align-items: center;
+  gap: 2cqw;
+  flex-shrink: 0;
+}
+
+.mf-runway .discover-logo-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1cqw;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.mf-runway .discover-logo-btn:active {
+  transform: scale(0.92);
+}
+
+.mf-runway .discover-logo-icon {
+  display: block;
+  height: 4.4cqw;
+  width: auto;
+}
+
+/* GPU CSS Specular Button Live Lighting Styles (Zero WebGL2 Contexts) */
+.mf-runway .specular-host {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+}
+
+.mf-runway .specular-button__light {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+  padding: 1.25px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--spec-angle, 32deg) at 50% 50%,
+    rgba(255, 255, 255, 0.88) 0deg,
+    rgba(255, 255, 255, 0.22) 34deg,
+    rgba(82, 82, 82, 0.25) 95deg,
+    rgba(255, 255, 255, 0.38) 180deg,
+    rgba(82, 82, 82, 0.22) 245deg,
+    rgba(255, 255, 255, 0.88) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: calc(0.48 + var(--spec-boost, 0) * 0.52);
+  transition: opacity 0.24s ease;
+}
+
+.mf-runway .specular-button__light--auto {
+  opacity: calc(0.72 + var(--spec-boost, 0) * 0.28);
+  animation: specularRimOrbit 8.5s linear infinite;
+}
+
+.mf-runway .specular-host > :not(.specular-button__light) {
+  position: relative;
+  z-index: 2;
+}
+
+/* Alternate Option-Wheel Layout Mode */
+.mf-runway .wheel-mode-panel {
+  display: none;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--black);
+  overflow: hidden;
+}
+
+.mf-runway .shutter.is-wheel-mode .shutter-grid {
+  display: none;
+}
+
+.mf-runway .shutter.is-wheel-mode .wheel-mode-panel {
+  display: block;
+}
+
+.mf-runway .wheel-top-controls {
+  position: absolute;
+  top: 3.8cqw;
+  right: 4cqw;
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 2.2cqw;
+}
+
+/* Exact React-Bits OptionWheel Vanilla Implementation (Flipped Right-Corner Curve) */
+.mf-runway .option-wheel {
+  --ow-text-color: #a6a6a6;
+  --ow-active-color: #ffffff;
+  --ow-font-size: 9.2cqw;
+  --ow-inset: 5cqw;
+
+  position: absolute;
+  top: 2cqw;
+  right: 0;
+  width: 82%;
+  height: 60%;
+  z-index: 10;
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  outline: none;
+}
+
+.mf-runway .option-wheel--dragging {
+  cursor: grabbing;
+}
+
+.mf-runway .option-wheel.option-wheel--locked {
+  pointer-events: none;
+  touch-action: pan-y;
+  cursor: default;
+}
+
+.mf-runway .option-wheel__item {
+  position: absolute;
+  top: 50%;
+  left: var(--ow-inset);
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-size: var(--ow-font-size);
+  line-height: 1;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  transform-origin: left center;
+  cursor: pointer;
+  will-change: transform, opacity, filter;
+  color: color-mix(in srgb, var(--ow-active-color) calc(var(--ow-p, 0) * 100%), var(--ow-text-color));
+  transition: font-weight 0.15s ease;
+}
+
+.mf-runway .option-wheel--right .option-wheel__item {
+  left: auto;
+  right: var(--ow-inset);
+  transform-origin: right center;
+}
+
+.mf-runway .option-wheel__item--selected {
+  font-weight: 700;
+}
+
+/* Bottom-Left Initializing & Social Icons + Rules Button Row in Wheel Mode */
+.mf-runway .wheel-bottom-left {
+  position: absolute;
+  left: 5cqw;
+  right: 5cqw;
+  bottom: 4.5cqw;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* CALL.SYNC Active Overlay (Blur + 2s Loader) */
+.mf-runway .shutter-grid,
+.mf-runway .wheel-mode-panel {
+  transition: filter 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+
+.mf-runway .shutter.is-call-active .shutter-grid,
+.mf-runway .shutter.is-call-active .wheel-mode-panel {
+  filter: blur(14px) brightness(0.32);
+  pointer-events: none;
+}
+
+.mf-runway .call-sync-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8cqw;
+  background: rgba(0, 0, 0, 0.42);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mf-runway .call-sync-overlay.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.mf-runway .call-sync-logo {
+  width: 24cqw;
+  height: auto;
+  margin-bottom: 4.5cqw;
+  object-fit: contain;
+  filter: grayscale(1) brightness(1.85) drop-shadow(0 0 18px rgba(255, 255, 255, 0.25));
+  transform: scale(0.82);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mf-runway .call-sync-overlay.is-visible .call-sync-logo {
+  transform: scale(1);
+}
+
+.mf-runway .call-sync-title {
+  margin: 0 0 4.5cqw;
+  color: #ffffff;
+  font: 700 3.8cqw/1.2 var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.mf-runway .call-sync-loader-wrap {
+  position: relative;
+  width: 9cqw;
+  height: 9cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mf-runway .call-sync-spinner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 0.55cqw solid rgba(255, 255, 255, 0.18);
+  border-top-color: #ffffff;
+  animation: callSyncSpin 0.75s linear infinite;
+}
+
+@keyframes callSyncSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.mf-runway .call-sync-sub {
+  margin: 3.2cqw 0 0;
+  color: rgba(255, 255, 255, 0.62);
+  font: 400 2cqw/1.4 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.mf-runway .wheel-social-row {
+  display: flex;
+  align-items: center;
+  gap: 4.2cqw;
+  margin-top: 3cqw;
+  width: 100%;
+}
+
+.mf-runway .wheel-social-link {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 6.8cqw;
+  height: 6.8cqw;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.03);
+  color: #ffffff;
+  text-decoration: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.mf-runway .wheel-social-link:hover {
+  opacity: 0.85;
+  transform: translateY(-1px);
+}
+
+.mf-runway .wheel-social-link svg {
+  width: 3.8cqw;
+  height: 3.8cqw;
+  display: block;
+}
+
+.mf-runway .rounded-rules-btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 6.8cqw;
+  height: 6.8cqw;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
+  cursor: pointer;
+  transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+}
+
+.mf-runway .rounded-rules-btn:hover,
+.mf-runway .rounded-rules-btn:focus-visible {
+  background: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
+}
+
+.mf-runway .rounded-rules-btn svg {
+  width: 3.4cqw;
+  height: 3.4cqw;
+  flex: 0 0 auto;
+}
+
+/* Toast anchored cleanly inside the mobile footer viewport */
+.mf-runway .mf-toast {
+  position: absolute;
+  z-index: 60;
+  right: 4cqw;
+  bottom: 4cqw;
+  display: flex;
+  align-items: center;
+  gap: 2.2cqw;
+  max-width: 92cqw;
+  padding: 2.4cqw 3cqw;
+  border: 1px solid #222;
+  background: #fff;
+  color: #000;
+  font: 2.4cqw/1.4 var(--mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.mf-runway .mf-toast.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.mf-runway .mf-toast-dot {
+  width: 1.8cqw;
+  height: 1.8cqw;
+  flex: 0 0 auto;
+  background: #000;
+}
+
+.mf-runway ::selection {
+  background: #fff;
+  color: #000;
+}
+
+.mf-runway :focus-visible {
+  outline: 1px solid #fff;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mf-runway *,
+  .mf-runway *::before,
+  .mf-runway *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+

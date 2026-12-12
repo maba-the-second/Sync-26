@@ -98,7 +98,7 @@ const RULES: RuleCard[] = [
     code: '01',
     category: 'ELIGIBILITY',
     colSpanClass: 'lg:col-span-3',
-    description: 'Inter-school teams only. Maximum of 4 participants per team.',
+    description: 'Inter-school teams only (Grades 10–13). Maximum of 4 participants per team.',
   },
   {
     code: '02',
@@ -189,7 +189,7 @@ export function OdysseyPage() {
         className="relative z-20 w-full pl-16 pr-3 sm:pl-20 sm:pr-8 pt-14 sm:pt-24 flex justify-center pointer-events-none"
       >
         <div
-          className={`odyssey-reveal odyssey-panel w-full max-w-[1400px] border border-white/20 bg-black/70 backdrop-blur-md ${odysseyStage2 ? 'pointer-events-auto' : 'pointer-events-none'
+          className={`odyssey-reveal odyssey-panel w-full max-w-[1400px] border border-white/15 bg-[#090c10]/80 backdrop-blur-xl ${odysseyStage2 ? 'pointer-events-auto' : 'pointer-events-none'
             }`}
         >
           {/* Section Header */}
@@ -205,7 +205,7 @@ export function OdysseyPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12">
             {/* Left Narrative Column */}
             <div className="lg:col-span-6 p-4 sm:p-10 border-b lg:border-b-0 lg:border-r border-white/20 flex flex-col justify-center">
-              <div className="space-y-4 sm:space-y-5 font-mono text-xs sm:text-sm leading-relaxed text-white/85">
+              <div className="space-y-4 sm:space-y-5 font-sans text-xs sm:text-sm leading-relaxed text-[#e2e8f0]/90">
                 <p className="text-white font-medium text-sm sm:text-base">
                   Odyssey is the flagship inter-school IT quiz competition at SYNC26, built on over 20 years of heritage and reintroduced with a refreshed identity in 2023. It aims to challenge young technology enthusiasts beyond the boundaries of conventional classroom learning, providing a competitive platform to test their knowledge and skills.
                 </p>
@@ -227,7 +227,7 @@ export function OdysseyPage() {
                     <div
                       key={pillar.code}
                       className={`relative transition-all ${isFeatured
-                        ? 'sm:col-span-2 p-5 sm:p-6 border border-mint-leaf/60 bg-gradient-to-br from-evergreen/70 via-black/85 to-black/95 shadow-[0_0_30px_rgba(65,210,162,0.14)] hover:border-mint-leaf hover:shadow-[0_0_35px_rgba(65,210,162,0.22)] overflow-hidden'
+                        ? 'sm:col-span-2 p-5 sm:p-6 border border-mint-leaf/60 bg-gradient-to-br from-evergreen/70 via-black/85 to-black/95 shadow-[0_0_30px_rgba(40,216,113,0.14)] hover:border-mint-leaf hover:shadow-[0_0_35px_rgba(40,216,113,0.22)] overflow-hidden'
                         : 'p-4 sm:p-5 border border-white/15 bg-white/[0.02] hover:border-mint-leaf/50'
                         }`}
                     >
@@ -240,7 +240,7 @@ export function OdysseyPage() {
                           <div className="pointer-events-none absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-mint-leaf" />
 
                           {/* Subtle Radial Glow */}
-                          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(65,210,162,0.18)_0%,transparent_60%)]" />
+                          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(40,216,113,0.18)_0%,transparent_60%)]" />
                         </>
                       )}
 
@@ -316,7 +316,7 @@ export function OdysseyPage() {
         className="relative z-20 w-full pl-16 pr-3 sm:pl-20 sm:pr-8 pt-3 sm:pt-6 flex justify-center pointer-events-none"
       >
         <div
-          className={`odyssey-reveal odyssey-panel w-full max-w-[1400px] border border-white/20 bg-black/70 backdrop-blur-md ${odysseyStage2 ? 'pointer-events-auto' : 'pointer-events-none'
+          className={`odyssey-reveal odyssey-panel w-full max-w-[1400px] border border-white/15 bg-[#090c10]/80 backdrop-blur-xl ${odysseyStage2 ? 'pointer-events-auto' : 'pointer-events-none'
             }`}
         >
           {/* Section Header */}
@@ -332,7 +332,7 @@ export function OdysseyPage() {
               download="Sync Competition Rulebook.pdf"
               aria-label="Download Rulebook"
               title="Download Rulebook"
-              className="group shrink-0 inline-flex items-center justify-center h-10 px-3 hover:px-4 focus:px-4 rounded-full border border-white/20 bg-black/60 bg-gradient-to-br from-white/[0.06] via-black/70 to-evergreen/25 backdrop-blur-md text-white/90 hover:text-white hover:border-mint-leaf/60 focus:border-mint-leaf/60 focus:outline-none shadow-[0_0_20px_rgba(0,0,0,0.45)] hover:shadow-[0_0_24px_rgba(65,210,162,0.22)] focus:shadow-[0_0_24px_rgba(65,210,162,0.22)] transition-all duration-300 ease-out overflow-hidden cursor-pointer font-mono"
+              className="group shrink-0 inline-flex items-center justify-center h-10 px-3 hover:px-4 focus:px-4 rounded-full border border-white/20 bg-black/60 bg-gradient-to-br from-white/[0.06] via-black/70 to-evergreen/25 backdrop-blur-md text-white/90 hover:text-white hover:border-mint-leaf/60 focus:border-mint-leaf/60 focus:outline-none shadow-[0_0_20px_rgba(0,0,0,0.45)] hover:shadow-[0_0_24px_rgba(40,216,113,0.22)] focus:shadow-[0_0_24px_rgba(40,216,113,0.22)] transition-all duration-300 ease-out overflow-hidden cursor-pointer font-mono"
             >
               <svg
                 className="w-4 h-4 shrink-0 text-mint-leaf transition-transform duration-300 ease-out group-hover:scale-110 group-focus:scale-110"
@@ -427,7 +427,7 @@ export function OdysseyPage() {
           <div className="pointer-events-none absolute -bottom-px -right-px w-5 h-5 border-b-2 border-r-2 border-mint-leaf" />
 
           {/* Subtle Radial Glow */}
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_50%,rgba(65,210,162,0.16)_0%,transparent_65%)]" />
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_50%,rgba(40,216,113,0.16)_0%,transparent_65%)]" />
 
           <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 sm:gap-10">
             <div className="space-y-4 max-w-2xl">
@@ -443,7 +443,7 @@ export function OdysseyPage() {
               <button
                 type="button"
                 onClick={handleGoToRegistration}
-                className="group relative min-h-[48px] w-full sm:w-auto bg-mint-leaf hover:bg-white text-black font-ethnocentric text-xs sm:text-sm tracking-[0.15em] sm:tracking-[0.18em] uppercase px-6 sm:px-10 py-4 sm:py-5 transition-all duration-300 cursor-pointer shadow-[0_0_35px_rgba(65,210,162,0.35)] hover:shadow-[0_0_45px_rgba(255,255,255,0.5)] flex items-center justify-center gap-3"
+                className="group relative min-h-[48px] w-full sm:w-auto bg-mint-leaf hover:bg-white text-black font-ethnocentric text-xs sm:text-sm tracking-[0.15em] sm:tracking-[0.18em] uppercase px-6 sm:px-10 py-4 sm:py-5 transition-all duration-300 cursor-pointer shadow-[0_0_35px_rgba(40,216,113,0.35)] hover:shadow-[0_0_45px_rgba(255,255,255,0.5)] flex items-center justify-center gap-3"
                 style={{
                   clipPath:
                     'polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%)',

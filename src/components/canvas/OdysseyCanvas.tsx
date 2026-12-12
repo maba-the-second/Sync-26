@@ -10,7 +10,7 @@ import {
   ODESSY_POS_DATA,
 } from '../../data/odessyParticleData';
 import { useAppStore } from '../../store/useAppStore';
-import { isCoarseDevice, isMobileViewport } from './frameUtils';
+import { isCoarseDevice, isLowEndDevice, isMobileViewport } from './frameUtils';
 
 extend({ UnrealBloomPass, ShaderPass });
 
@@ -225,6 +225,7 @@ interface ParticleSwarmProps {
   controlsRef: React.RefObject<OrbitControlsImpl | null>;
   skipRequestedRef: React.MutableRefObject<boolean>;
   isMobile: boolean;
+  lowEnd: boolean;
   odysseyStage2: boolean;
 }
 
@@ -234,12 +235,13 @@ function ParticleSwarm({
   controlsRef,
   skipRequestedRef,
   isMobile,
+  lowEnd,
   odysseyStage2,
 }: ParticleSwarmProps) {
   const meshRef = useRef<THREE.InstancedMesh>(null);
   const { camera } = useThree();
 
-  const stride = isMobile ? 2 : 1;
+  const stride = isMobile && lowEnd ? 3 : isMobile || lowEnd ? 2 : 1;
   const count = Math.floor(ODESSY_PARTICLE_COUNT / stride);
   const glyphCount = Math.floor(LOGO_GLYPH_COUNT / stride);
 
@@ -385,6 +387,7 @@ function ParticleSwarm({
   }, [count, currentPositions, camera, controlsRef, userInteractedRef]);
 
   useFrame((state, delta) => {
+    if (document.hidden) return;
     const mesh = meshRef.current;
     if (!mesh) return;
 
@@ -567,6 +570,7 @@ export function OdysseyCanvas() {
 
   const isMobile = useMemo(() => isMobileViewport(), []);
   const isCoarse = useMemo(() => isCoarseDevice(), []);
+  const lowEnd = useMemo(() => isLowEndDevice(), []);
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
   const canvasDomRef = useRef<HTMLCanvasElement | null>(null);
   const userInteractedRef = useRef(false);
@@ -605,7 +609,11 @@ export function OdysseyCanvas() {
         <Canvas
           resize={{ scroll: false }}
           camera={{ position: [0, 8, 250], fov: 60, near: 0.1, far: 1500 }}
-          dpr={isMobile ? [1, 1.25] : [1, 1.5]}
+          dpr={lowEnd || isMobile ? [1, 1] : [1, 1.35]}
+          gl={{
+            antialias: !lowEnd,
+            powerPreference: lowEnd ? 'low-power' : 'high-performance',
+          }}
           style={{
             touchAction: odysseyStage2 || isCoarse ? 'pan-y' : 'none',
             pointerEvents: odysseyStage2 ? 'none' : 'auto',
@@ -643,6 +651,7 @@ export function OdysseyCanvas() {
             controlsRef={controlsRef}
             skipRequestedRef={skipRequestedRef}
             isMobile={isMobile}
+            lowEnd={lowEnd}
             odysseyStage2={odysseyStage2}
           />
           {!odysseyStage2 && !isCoarse && (
@@ -660,7 +669,7 @@ export function OdysseyCanvas() {
               }}
             />
           )}
-          {!isSoftwareGl && (
+          {!isSoftwareGl && !lowEnd && (
             <Effects disableGamma>
               <unrealBloomPass
                 args={[bloomResolution, 0.55, 0.35, 0.25]}

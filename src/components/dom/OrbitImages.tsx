@@ -47,6 +47,8 @@ export interface OrbitCardItem {
   description?: string;
   accentColor?: string;
   accentRgb?: string;
+  hubVars?: Record<string, string>;
+  hubDelay?: string;
 }
 
 export interface OrbitBackOcclusion {
@@ -548,12 +550,12 @@ const createEngine = (
         scale *= 0.72 + 0.28 * occlusionFactor;
       }
 
-      // On compact/mobile viewports, only show ~3 foreground cards and smoothly fade out side/back cards
+      // On compact/mobile viewports, keep ~3 slim foreground cards crisp and smoothly fade side/back cards
       if (cfg.frontArcOnly) {
-        const arcT = clamp((d - 0.18) / (0.62 - 0.18), 0, 1);
+        const arcT = clamp((d - 0.32) / (0.72 - 0.32), 0, 1);
         const arcMask = arcT * arcT * (3 - 2 * arcT);
         opacity *= arcMask;
-        scale *= 0.78 + 0.22 * arcMask;
+        scale *= 0.76 + 0.24 * arcMask;
       }
 
       if (introRunning) {
@@ -1037,6 +1039,8 @@ export default function OrbitImages({
               description: image.description,
               accentColor: image.accentColor,
               accentRgb: image.accentRgb,
+              hubVars: image.hubVars,
+              hubDelay: image.hubDelay,
             }
       ),
     [images, altPrefix]
@@ -1229,47 +1233,95 @@ export default function OrbitImages({
           tabIndex={interactive ? 0 : undefined}
           aria-label={interactive ? item.alt : undefined}
         >
-          <div
-            className="orbit-item-inner"
-            style={
-              item.accentColor && item.accentRgb
-                ? getSolidCardVars(item.accentColor, item.accentRgb)
-                : undefined
-            }
-          >
-            {item.title ? (
-              <div className="orbit-card">
-                <div className="orbit-card-header">
-                  <span className="orbit-card-code">
-                    {item.code ?? "SYNC'26"}
-                  </span>
-                </div>
-                <div className="orbit-card-body">
-                  <h3 className="orbit-card-title">{item.title}</h3>
-                  {item.description && (
-                    <p className="orbit-card-desc">{item.description}</p>
-                  )}
-                </div>
-                <div className="orbit-card-actions">
-                  <button
-                    type="button"
-                    data-orbit-action="register"
-                    className="orbit-card-btn orbit-card-btn-register"
-                  >
-                    Register
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <img
-                src={item.src}
-                alt={item.alt}
-                draggable={false}
-                decoding="async"
-                className="orbit-image"
+          {item.hubVars ? (
+            <div
+              className="orbit-item-inner orbit-item-inner--hub"
+              style={item.hubVars as CSSProperties}
+              onMouseMove={(e) => {
+                const card = e.currentTarget;
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                card.style.setProperty('--mouse-x', `${x.toFixed(1)}px`);
+                card.style.setProperty('--mouse-y', `${y.toFixed(1)}px`);
+                const grad = card.querySelector<HTMLElement>('.orbit-hub-gradient-shift');
+                if (grad) {
+                  grad.style.setProperty('--grad-x', `${((x / Math.max(1, rect.width)) * 100).toFixed(1)}%`);
+                  grad.style.setProperty('--grad-y', `${((y / Math.max(1, rect.height)) * 100).toFixed(1)}%`);
+                }
+              }}
+              onMouseLeave={(e) => {
+                const grad = e.currentTarget.querySelector<HTMLElement>('.orbit-hub-gradient-shift');
+                if (grad) {
+                  grad.style.setProperty('--grad-x', '75%');
+                  grad.style.setProperty('--grad-y', '80%');
+                }
+              }}
+            >
+              <div
+                className="orbit-hub-gradient-shift"
+                style={item.hubDelay ? { animationDelay: item.hubDelay } : undefined}
               />
-            )}
-          </div>
+              <div className="orbit-hub-spotlight" />
+              <div className="orbit-hub-border-sheen" />
+              <div className="orbit-hub-content">
+                <p className="orbit-hub-eyebrow">{item.code ?? "SYNC’26"}</p>
+                <h3 className="orbit-hub-title">{item.title}</h3>
+                {item.description && (
+                  <p className="orbit-hub-subtitle">{item.description}</p>
+                )}
+              </div>
+              <button
+                type="button"
+                data-orbit-action="register"
+                className="orbit-hub-register-btn"
+              >
+                REGISTER
+              </button>
+            </div>
+          ) : (
+            <div
+              className="orbit-item-inner"
+              style={
+                item.accentColor && item.accentRgb
+                  ? getSolidCardVars(item.accentColor, item.accentRgb)
+                  : undefined
+              }
+            >
+              {item.title ? (
+                <div className="orbit-card">
+                  <div className="orbit-card-header">
+                    <span className="orbit-card-code">
+                      {item.code ?? "SYNC'26"}
+                    </span>
+                  </div>
+                  <div className="orbit-card-body">
+                    <h3 className="orbit-card-title">{item.title}</h3>
+                    {item.description && (
+                      <p className="orbit-card-desc">{item.description}</p>
+                    )}
+                  </div>
+                  <div className="orbit-card-actions">
+                    <button
+                      type="button"
+                      data-orbit-action="register"
+                      className="orbit-card-btn orbit-card-btn-register"
+                    >
+                      Register
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <img
+                  src={item.src}
+                  alt={item.alt}
+                  draggable={false}
+                  decoding="async"
+                  className="orbit-image"
+                />
+              )}
+            </div>
+          )}
         </div>
       ))}
       {centerContent && (

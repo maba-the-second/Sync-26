@@ -3,15 +3,74 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#000000" />
+    <title>SYNC 26 | DRCICTS</title>
+    <script>
+      (function () {
+        var titles = ['SYNC 26 | DRCICTS', 'RAJANS.ICT | SYNC'];
+        var nextIdx = 0;
+        try {
+          var prev = window.localStorage.getItem('sync26_title_idx');
+          nextIdx = prev === '0' ? 1 : 0;
+          window.localStorage.setItem('sync26_title_idx', String(nextIdx));
+        } catch (e) {
+          nextIdx = 0;
+        }
+        document.title = titles[nextIdx];
+      })();
+    </script>
+
+    <!-- Primary SEO Meta -->
+    <meta
+      name="description"
+      content="SYNC 26 — Sri Lanka's Leading ICT Experience by Dharmaraja College ICT Society (DRCICTS). Explore Graphic &amp; Motion, Gaming &amp; Game Dev, and Web Design arenas."
+    />
+    <meta
+      name="keywords"
+      content="SYNC 26, SYNC '26, DRCICTS, RAJANS.ICT, Dharmaraja College ICT Society, Sri Lanka ICT Experience, Kandy, Graphic Design, Game Development, Web Design"
+    />
+    <meta name="author" content="Dharmaraja College ICT Society" />
+    <meta name="robots" content="index, follow" />
+    <meta name="application-name" content="SYNC 26" />
     <meta name="color-scheme" content="dark" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <!-- Browser Chrome / Toolbar Colors -->
+    <meta name="theme-color" content="#03120b" />
+    <meta name="msapplication-TileColor" content="#03120b" />
+    <meta name="msapplication-navbutton-color" content="#03120b" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="SYNC 26" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="format-detection" content="telephone=no" />
-    <title>Sync'26</title>
+
+    <!-- Browser Tab & App Icons -->
+    <link rel="icon" type="image/png" href="./images/Sync%20logo%202.png" />
+    <link rel="shortcut icon" type="image/png" href="./images/Sync%20logo%202.png" />
+    <link rel="apple-touch-icon" href="./images/Sync%20logo%202.png" />
+
+    <!-- OpenGraph / Social Share Cards -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SYNC 26 | DRCICTS" />
+    <meta property="og:title" content="SYNC 26 | DRCICTS — Sri Lanka's Leading ICT Experience" />
+    <meta
+      property="og:description"
+      content="SYNC 26 interactive digital experience by Dharmaraja College ICT Society. Enter the Graphic &amp; Motion, Gaming &amp; Game Dev, and Web Design arenas."
+    />
+    <meta property="og:image" content="https://sync.dharmaraja.lk/images/Sync%20logo%202.png" />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Fonts for SYNC'26 Homepage & Subpages -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.cdnfonts.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;700;800;900&family=JetBrains+Mono:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700;800;900&family=Orbitron:wght@700;800;900&family=Share+Tech+Mono&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="preload" href="./fonts/ethnocentric-rg.woff" as="font" type="font/woff" crossorigin />
+    <link href="https://fonts.cdnfonts.com/css/ethnocentric" rel="stylesheet" />
   </head>
-  <body>
+  <body id="home" class="bg-black text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
