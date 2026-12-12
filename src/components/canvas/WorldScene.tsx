@@ -103,7 +103,7 @@ export function WorldScene() {
     const scroll = activePage === 'registrations' ? 0 : scrollProgress;
     const isHolding = activePage !== 'home' && storeHolding;
     const t = state.clock.elapsedTime;
-    const pointerWeight = isCoarseDevice() ? 0 : 1;
+    const pointerWeight = isCoarseDevice() || activePage === 'registrations' ? 0 : 1;
     const px = state.pointer.x * pointerWeight;
     const py = state.pointer.y * pointerWeight;
 

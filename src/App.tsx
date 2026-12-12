@@ -34,11 +34,12 @@ export default function App() {
   const lenisRef = useRef<Lenis | null>(null);
 
   const isHomePage = activePage === 'home';
+  const ownsOwnLenis = isHomePage || activePage === 'about';
   const isScrollLocked = activePage === 'odyssey' && !odysseyStage2;
 
-  // Manage Lenis only on subpages; KprHomePage owns its own Lenis + intro scroll lock
+  // Manage Lenis only on Registrations/Odyssey; KprHomePage and AboutPage own their own Lenis + ScrollTrigger
   useEffect(() => {
-    if (isHomePage) {
+    if (ownsOwnLenis) {
       lenisRef.current = null;
       return;
     }
@@ -63,7 +64,7 @@ export default function App() {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, [isHomePage, setScrollProgress]);
+  }, [ownsOwnLenis, setScrollProgress]);
 
   useEffect(() => {
     setScrollProgress(0);

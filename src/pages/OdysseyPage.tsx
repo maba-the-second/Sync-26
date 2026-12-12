@@ -132,6 +132,8 @@ export function OdysseyPage() {
   const setActiveSection = useAppStore((state) => state.setActiveSection);
   const setActivePage = useAppStore((state) => state.setActivePage);
   const odysseyStage2 = useAppStore((state) => state.odysseyStage2);
+  const scrollProgress = useAppStore((state) => state.scrollProgress);
+  const showScrollHint = odysseyStage2 && scrollProgress < 0.04;
 
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -179,7 +181,30 @@ export function OdysseyPage() {
       <section
         id="project"
         className="odyssey-hero relative min-h-screen min-h-[100svh] w-full pointer-events-none"
-      />
+      >
+        <div
+          className={`flex absolute inset-0 flex-col justify-end p-6 sm:p-10 md:px-12 pb-8 md:pb-12 pointer-events-none transition-opacity duration-500 ${
+            showScrollHint ? 'opacity-100' : 'opacity-0'
+          }`}
+          style={{ paddingBottom: 'calc(2rem + env(safe-area-inset-bottom, 0px))' }}
+          aria-hidden={!showScrollHint}
+        >
+          <div className="w-full flex justify-center md:justify-end items-center">
+            <div className="flex items-center gap-2.5 text-white font-mono-tech text-[10px] tracking-[0.2em] uppercase drop-shadow">
+              <span>SCROLL</span>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className="animate-bounce">
+                <path
+                  d="M2 4L6 8L10 4"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* =====================================================================
           2. DESCRIPTION: "ABOUT ODYSSEY"
@@ -288,9 +313,8 @@ export function OdysseyPage() {
       >
         {/* Full-Bleed Edge-to-Edge Showreel Stage */}
         <div
-          className={`odyssey-reveal relative w-full h-[340px] sm:h-[460px] md:h-[520px] overflow-x-clip overflow-y-visible ${
-            odysseyStage2 ? 'pointer-events-auto' : 'pointer-events-none'
-          }`}
+          className={`odyssey-reveal relative w-full h-[340px] sm:h-[460px] md:h-[520px] overflow-x-clip overflow-y-visible ${odysseyStage2 ? 'pointer-events-auto' : 'pointer-events-none'
+            }`}
         >
           <FlexCarousel
             items={SHOWREEL_ITEMS}

@@ -683,40 +683,6 @@ export function OdysseyCanvas() {
         </Canvas>
       </div>
 
-      {/* Stage 1 Intro Controls (accessible on touch & mobile while scroll is locked) */}
-      {!odysseyStage2 && !contextLost && (
-        <div
-          className="absolute inset-x-0 bottom-6 sm:bottom-8 z-20 flex flex-wrap items-center justify-center gap-3 px-4 pointer-events-none"
-          style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
-        >
-          <button
-            type="button"
-            onPointerDown={(e) => {
-              e.currentTarget.setPointerCapture?.(e.pointerId);
-              setIsHolding(true);
-            }}
-            onPointerUp={() => setIsHolding(false)}
-            onPointerCancel={() => setIsHolding(false)}
-            onLostPointerCapture={() => setIsHolding(false)}
-            onContextMenu={(e) => e.preventDefault()}
-            className="pointer-events-auto min-h-[42px] px-4 py-2 border border-white/25 hover:border-mint-leaf bg-black/75 backdrop-blur-md text-[10px] tracking-[0.2em] uppercase text-white/85 hover:text-mint-leaf touch-none select-none transition-colors cursor-pointer"
-          >
-            HOLD TO ACCELERATE
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              skipRequestedRef.current = true;
-              setIsHolding(false);
-              setOdysseyStage2(true);
-            }}
-            className="pointer-events-auto min-h-[42px] px-4 py-2 border border-mint-leaf/50 bg-mint-leaf/15 hover:bg-mint-leaf hover:text-black text-[10px] tracking-[0.2em] uppercase text-mint-leaf transition-colors cursor-pointer"
-          >
-            ENTER ODYSSEY &rarr;
-          </button>
-        </div>
-      )}
-
       {contextLost && (
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-black text-center p-8">
           <div className="border border-mint-leaf/40 bg-black p-6 max-w-md space-y-3">

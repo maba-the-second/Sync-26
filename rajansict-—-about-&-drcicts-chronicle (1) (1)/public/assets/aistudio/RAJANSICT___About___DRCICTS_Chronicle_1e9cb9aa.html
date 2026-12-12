@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RAJANSICT — About &amp; DRCICTS Chronicle</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;0,14..32,800;0,14..32,900;1,14..32,300;1,14..32,400;1,14..32,700;1,14..32,900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+    <!-- Three.js, GSAP + ScrollTrigger, Lenis -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-color: #03150e;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #ffffff;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        ::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;
+        }
+
+        /* =========================================================
+           FIXED CINEMATIC STAGE (ENGAGING PORTRAIT + DYNAMIC PARTICLE LOGO)
+        ========================================================== */
+        #artStage {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 64% 38%, #10b981 0%, #059669 24%, #064e3b 58%, #02140d 100%);
+            z-index: 1;
+            overflow: hidden;
+            perspective: 1100px;
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        .art-layer {
+            position: absolute;
+            inset: -5%;
+            width: 110%;
+            height: 110%;
+            object-fit: cover;
+            object-position: center 22%;
+            pointer-events: none;
+            will-change: transform, opacity, filter;
+        }
+
+        #baseArt {
+            filter: contrast(1.36) brightness(0.95) saturate(1.1);
+            mix-blend-mode: luminosity;
+            opacity: 0.96;
+        }
+
+        .chroma-ghost {
+            mix-blend-mode: screen;
+            -webkit-mask-image: radial-gradient(circle at var(--cx, 50%) var(--cy, 50%), transparent 12%, rgba(0, 0, 0, 0.92) 68%);
+            mask-image: radial-gradient(circle at var(--cx, 50%) var(--cy, 50%), transparent 12%, rgba(0, 0, 0, 0.92) 68%);
+        }
+
+        .character-glitch {
+            opacity: 0;
+            -webkit-mask-image: radial-gradient(ellipse 28% 50% at 54% 48%, #000 45%, transparent 82%);
+            mask-image: radial-gradient(ellipse 28% 50% at 54% 48%, #000 45%, transparent 82%);
+            mix-blend-mode: hard-light;
+        }
+
+        /* Dynamic interactive spotlight aura following pointer & breathing */
+        .stage-spotlight {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 2;
+            background: radial-gradient(
+                circle 560px at var(--spot-x, 62%) var(--spot-y, 40%),
+                rgba(52, 211, 153, 0.34) 0%,
+                rgba(16, 185, 129, 0.14) 42%,
+                transparent 78%
+            );
+            mix-blend-mode: screen;
+            transition: opacity 0.4s ease;
+        }
+
+        .cinematic-green-grade {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 2;
+            background:
+                radial-gradient(circle at 68% 40%, rgba(16, 185, 129, 0.48) 0%, rgba(5, 150, 105, 0.28) 40%, rgba(2, 24, 15, 0.72) 90%),
+                linear-gradient(180deg, rgba(2, 20, 13, 0.28) 0%, rgba(2, 20, 13, 0.06) 45%, rgba(1, 14, 9, 0.68) 100%);
+            mix-blend-mode: color;
+        }
+
+        .cinematic-vignette {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 3;
+            background: radial-gradient(circle at 56% 44%, transparent 36%, rgba(1, 11, 7, 0.76) 100%);
+        }
+
+        /* 3D Logo Particle Canvas — Adaptive Stage Blending */
+        #particleCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 4;
+            pointer-events: none;
+            mix-blend-mode: normal;
+            filter: drop-shadow(0 0 22px rgba(255, 255, 255, 0.25));
+            opacity: 0.5;
+            transition: filter 0.35s ease;
+        }
+
+        #codeCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0.45;
+        }
+
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.032;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* =========================================================
+           HERO & FINALE STUDIO FRAME (FIXED HUD THAT FADES IN/OUT)
+        ========================================================== */
+        #studioFrameWrapper {
+            position: fixed;
+            inset: 0;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: auto;
+            will-change: opacity, transform;
+        }
+
+        .studio-frame {
+            position: relative;
+            width: calc(100vw - 3rem);
+            height: calc(100vh - 3rem);
+            max-width: 1460px;
+            max-height: 920px;
+            border: 1px solid rgba(255, 255, 255, 0.52);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.45);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        @media (min-width: 768px) {
+            .studio-frame {
+                width: 74vw;
+                height: 66vh;
+                min-height: 540px;
+            }
+        }
+
+        .filter-pill {
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.04);
+            color: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .filter-pill:hover {
+            border-color: rgba(255, 255, 255, 0.75);
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        .filter-pill.active {
+            background: #ffffff;
+            border-color: #ffffff;
+            color: #042418;
+            font-weight: 600;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+        }
+
+        .studio-wordmark {
+            font-weight: 400;
+            letter-spacing: -0.048em;
+            line-height: 0.78;
+            font-size: clamp(3.4rem, 11.8vw, 11.4rem);
+            color: #ffffff;
+            transform: translateY(4%);
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .studio-wordmark b {
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .studio-wordmark.drcicts-active {
+            color: #ffffff;
+            text-shadow: 0 0 28px rgba(255, 255, 255, 0.35);
+            letter-spacing: -0.02em;
+        }
+
+        .overlay-panel {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(10px);
+            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .overlay-panel.open {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        /* =========================================================
+           KINETIC SCROLL STORYTELLING TYPOGRAPHY & CHROME-FREE FLOW
+        ========================================================== */
+        .progress-track {
+            position: fixed;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 2px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            z-index: 40;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 0%;
+            background: #6ee7b7;
+            border-radius: 999px;
+        }
+
+        .scroll-cue {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 1px;
+            height: 40px;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.85), transparent);
+            z-index: 35;
+            pointer-events: none;
+            animation: pulseLine 2s infinite ease-in-out;
+        }
+
+        @keyframes pulseLine {
+            0%, 100% { transform: translateX(-50%) scaleY(0.6); opacity: 0.3; }
+            50% { transform: translateX(-50%) scaleY(1); opacity: 1; }
+        }
+
+        /* Character & Word Reveal Mask Styling */
+        .word-wrap {
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .char-wrap {
+            display: inline-block;
+            overflow: hidden;
+            vertical-align: top;
+            padding-bottom: 0.08em;
+            margin-bottom: -0.08em;
+        }
+
+        .char-inner {
+            display: inline-block;
+            transform: translateY(115%) rotate(4deg);
+            opacity: 0;
+            will-change: transform, opacity;
+        }
+
+        .kw-bold {
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: -0.03em;
+        }
+
+        .kw-italic {
+            font-style: italic;
+            font-weight: 300;
+            color: #d1fae5;
+        }
+
+        .kw-bold-italic {
+            font-weight: 900;
+            font-style: italic;
+            color: #ffffff;
+            letter-spacing: -0.03em;
+            display: inline-block;
+        }
+
+        .marquee-wrapper {
+            width: 100vw;
+            overflow: hidden;
+            white-space: nowrap;
+            user-select: none;
+        }
+
+        .marquee-track {
+            display: inline-flex;
+            will-change: transform;
+        }
+
+        .story-section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+    </style>
+</head>
+<body class="selection:bg-emerald-300 selection:text-[#03150e]">
+
+    <!-- Subtle cinematic noise -->
+    <div class="noise-overlay"></div>
+
+    <!-- Minimalist scroll progress indicator -->
+    <div class="progress-track">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- Minimalist animated scroll line -->
+    <div class="scroll-cue" id="scrollCue"></div>
+
+    <!-- =========================================================
+         FIXED BACKGROUND STAGE (ENGAGING PORTRAIT + DYNAMIC PARTICLE LOGO)
+    ========================================================== -->
+    <div id="artStage">
+        <img id="baseArt" class="art-layer" src="https://raw.githubusercontent.com/rajansphotography/sync/main/3.jpg" alt="Studio Creative Director Portrait" />
+        <img id="glitchSliceA" class="art-layer character-glitch" src="https://raw.githubusercontent.com/rajansphotography/sync/main/3.jpg" alt="" aria-hidden="true" />
+        <img id="glitchSliceB" class="art-layer character-glitch" src="https://raw.githubusercontent.com/rajansphotography/sync/main/3.jpg" alt="" aria-hidden="true" />
+        <img id="chromaEmerald" class="art-layer chroma-ghost" src="https://raw.githubusercontent.com/rajansphotography/sync/main/3.jpg" alt="" aria-hidden="true" />
+        <img id="chromaMint" class="art-layer chroma-ghost" src="https://raw.githubusercontent.com/rajansphotography/sync/main/3.jpg" alt="" aria-hidden="true" />
+    </div>
+
+    <!-- Interactive Spotlight & Cinematic Green Color Overlays -->
+    <div class="stage-spotlight" id="stageSpotlight"></div>
+    <div class="cinematic-green-grade" id="greenGradeLayer"></div>
+    <div class="cinematic-vignette" id="vignetteLayer"></div>
+
+    <!-- 3D Particle Logo Canvas (Stage-Reactive White -> Moving Black & Dark Green -> Black & White) -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- Subtle Web Art Code Stream Overlay -->
+    <canvas id="codeCanvas"></canvas>
+
+    <!-- =========================================================
+         FIXED HERO & RETURN FINALE EDITORIAL FRAME
+         (Visible at top, dissolves cleanly on scroll, returns at end)
+    ========================================================== -->
+    <div id="studioFrameWrapper">
+        <main class="studio-frame p-4 sm:p-6 md:p-7">
+
+            <!-- TOP HEADER ROW -->
+            <header class="relative z-20 flex items-start justify-between w-full">
+                <!-- Top-Left Static Label: [. /] About (Non-clickable) -->
+                <div class="flex items-center gap-2.5 text-left select-none pointer-events-none">
+                    <div class="flex items-center">
+                        <span class="w-4 h-4 rounded-full bg-white/25 backdrop-blur-sm flex items-center justify-center text-[9px] text-white/90">.</span>
+                        <span class="w-4 h-4 -ml-1 rounded-full bg-white flex items-center justify-center text-[9px] font-bold text-[#042418] shadow-sm">/</span>
+                    </div>
+                    <span class="text-[11px] font-medium tracking-tight text-white/95">About</span>
+                </div>
+
+                <!-- Top-Right Links (Pure Black, No Drop Shadow, DRCICTS & Clock Removed) -->
+                <div class="flex flex-col items-end">
+                    <div class="flex flex-wrap items-center justify-end gap-4 sm:gap-7 text-[10px] sm:text-[11px] text-black font-semibold">
+                        <ul class="flex items-center gap-3 list-none">
+                            <li>
+                                <a
+                                    class="nav-link external-link border-b border-black/75 pb-[1px] text-black hover:text-emerald-950 hover:border-emerald-950 transition-colors"
+                                    href="https://web.facebook.com/DRCICTS/?_rdc=1&_rdr#"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    data-label="FACEBOOK"
+                                >
+                                    FACEBOOK
+                                </a>
+                            </li>
+                            <li>
+                                <a
+                                    class="nav-link external-link border-b border-black/75 pb-[1px] text-black hover:text-emerald-950 hover:border-emerald-950 transition-colors"
+                                    href="https://www.instagram.com/drcicts/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    data-label="INSTAGRAM"
+                                >
+                                    INSTAGRAM
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+
+            <!-- MIDDLE EDITORIAL STATEMENT & GRID VIEW INDICATOR -->
+            <section class="relative z-20 flex flex-col md:flex-row md:items-center justify-between w-full my-auto py-4">
+                <!-- Left Indented 3-Line Statement with National -> International Typewriter -->
+                <h1 class="max-w-[360px] sm:max-w-[440px] md:max-w-[475px] text-[19px] sm:text-[23px] md:text-[25px] leading-[1.2] tracking-[-0.025em] font-normal text-white drop-shadow-[0_2px_16px_rgba(0,0,0,0.35)]">
+                    <span class="inline-block w-14 sm:w-20"></span>Pioneering Sri Lanka’s<br>
+                    Leading ICT Experience on<br>
+                    the <span id="stageTypeText" class="font-medium">National</span> Stage
+                </h1>
+
+                <!-- Right-Aligned Grid View Button -->
+                <div class="mt-4 md:mt-0 md:mr-[24%] flex flex-col items-start text-[10px] sm:text-[11px] leading-[1.45] select-none">
+                    <button id="viewGridBtn" type="button" class="flex items-center gap-1.5 font-medium text-white cursor-pointer transition-opacity">
+                        <span>Grid</span>
+                        <span id="gridDot" class="w-1 h-1 rounded-full bg-white inline-block"></span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- BOTTOM SECTION: Filter Pills + Left-Aligned RAJANSICT Display -->
+            <footer class="relative z-20 flex flex-col w-full">
+                <div class="flex flex-wrap items-end justify-between gap-3 mb-2 sm:mb-3">
+                    <div id="filterGroup" class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" data-filter="All" class="filter-pill active px-3 py-1 rounded-full text-[10px] leading-none flex items-center cursor-pointer">
+                            <span>All</span>
+                        </button>
+                        <button type="button" data-filter="Graphic" class="filter-pill px-3 py-1 rounded-full text-[10px] leading-none flex items-center cursor-pointer">
+                            <span>Graphic</span>
+                        </button>
+                        <button type="button" data-filter="Web" class="filter-pill px-3 py-1 rounded-full text-[10px] leading-none flex items-center cursor-pointer">
+                            <span>Web</span>
+                        </button>
+                        <button type="button" data-filter="Esports" class="filter-pill px-3 py-1 rounded-full text-[10px] leading-none flex items-center cursor-pointer">
+                            <span>Esports</span>
+                        </button>
+                        <button id="iotFilterBtn" type="button" data-filter="IoT" class="filter-pill px-3 py-1 rounded-full text-[10px] leading-none flex items-center cursor-pointer">
+                            <span id="iotFilterLabel">IoT</span>
+                        </button>
+                        <button type="button" data-filter="Quiz" class="filter-pill px-3 py-1 rounded-full text-[10px] leading-none flex items-center cursor-pointer">
+                            <span>Quiz</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Massive Left-Corner RAJANSICT / DRCICTS Morphing Typography -->
+                <div class="relative w-full overflow-hidden flex items-end justify-start">
+                    <div id="heroWordmark" class="studio-wordmark select-none">RAJANS<b>ICT</b></div>
+                </div>
+            </footer>
+
+            <!-- Interactive Projects Drawer Overlay (Triggered via Grid button) -->
+            <div id="worksDrawer" class="overlay-panel absolute inset-0 z-40 bg-[#02140d]/92 backdrop-blur-xl p-6 sm:p-8 flex flex-col justify-between">
+                <div class="flex items-center justify-between border-b border-white/15 pb-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span class="text-xs font-medium tracking-wide uppercase text-white" id="drawerCategoryLabel">DRCICTS Showcase — All</span>
+                    </div>
+                    <button id="closeDrawerBtn" type="button" class="px-3 py-1 rounded-full border border-white/25 text-[11px] text-white hover:bg-white hover:text-[#042418] transition-colors cursor-pointer">
+                        Close ✕
+                    </button>
+                </div>
+
+                <div id="worksContainer" class="my-4 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                    <!-- Populated dynamically via JS -->
+                </div>
+
+                <div class="flex items-center justify-between text-[11px] text-white/50 border-t border-white/10 pt-3">
+                    <span>RAJANSICT — DRCICTS</span>
+                    <span>Press ESC or Close to return</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- =========================================================
+         SCROLLING KINETIC TYPOGRAPHY FLOW
+    ========================================================== -->
+    <div id="smooth-content" class="relative z-20 w-full pointer-events-none">
+
+        <!-- HERO SPACER (Allows initial viewport to showcase the default Studio Frame) -->
+        <div id="hero-spacer" class="w-full h-[100vh]"></div>
+
+        <!-- =========================================================
+             ACT I: ESTABLISHED IN 1991 (THE GENESIS)
+        ========================================================== -->
+        <section class="story-section px-6 sm:px-12 md:px-20 lg:px-32 py-28 md:py-40">
+            <div class="overflow-hidden mb-8 md:mb-12">
+                <div class="hero-year text-[18vw] sm:text-[15vw] leading-[0.85] font-black italic tracking-tighter text-white/20 select-none">
+                    1991
+                </div>
+            </div>
+
+            <div class="max-w-5xl space-y-12 md:space-y-16 pointer-events-auto">
+                <p class="kinetic-paragraph text-2xl sm:text-4xl md:text-5xl lg:text-[3.35rem] leading-[1.18] tracking-tight font-light text-neutral-200 drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
+                    Established in <span class="kw-bold">1991</span>, the <span class="kw-bold">ICT Society of Dharmaraja College, Kandy</span> (<span class="kw-bold-italic">DRCICTS</span>) stands as one of Sri Lanka’s <span class="kw-italic">pioneering</span> school-level technology organisations.
+                </p>
+
+                <p class="kinetic-paragraph text-xl sm:text-3xl md:text-4xl lg:text-[2.6rem] leading-[1.28] tracking-tight font-light text-neutral-300 drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
+                    What began over <span class="kw-italic">three decades ago</span> as a humble hub to introduce students to the fundamentals of computing has evolved into a <span class="kw-bold-italic">multidisciplinary powerhouse</span> driving excellence in <span class="kw-bold">coding</span>, <span class="kw-italic">web development</span>, <span class="kw-bold">robotics</span>, <span class="kw-italic">cybersecurity</span>, and <span class="kw-bold">still and motion graphics</span>, and many more.
+                </p>
+
+                <p class="kinetic-paragraph text-xl sm:text-3xl md:text-4xl lg:text-[2.6rem] leading-[1.28] tracking-tight font-light text-neutral-200 drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
+                    Today, under the leadership of Muditha Koralegedara, the society carries forward a proud tradition of nurturing <span class="kw-italic">visionary thinkers</span> and setting the benchmark for <span class="kw-bold">student-led innovation</span> across the nation.
+                </p>
+            </div>
+        </section>
+
+        <!-- KINETIC DIVIDER BAND 1 -->
+        <div class="py-10 md:py-16 border-y border-white/15 overflow-hidden bg-black/35 backdrop-blur-sm">
+            <div class="marquee-wrapper">
+                <div class="marquee-track marquee-left text-4xl sm:text-6xl md:text-7xl tracking-tighter uppercase">
+                    <span class="mx-6 font-black">RAJANS ICT</span>
+                    <span class="mx-6 font-light italic text-emerald-300/70">1991</span>
+                    <span class="mx-6 font-black italic">THREE DECADES OF LEGACY</span>
+                    <span class="mx-6 font-light text-neutral-400">DRCICTS</span>
+                    <span class="mx-6 font-black">RAJANS ICT</span>
+                    <span class="mx-6 font-light italic text-emerald-300/70">1991</span>
+                    <span class="mx-6 font-black italic">THREE DECADES OF LEGACY</span>
+                    <span class="mx-6 font-light text-neutral-400">DRCICTS</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             ACT II: COMMANDING THE NATIONAL ARENA
+        ========================================================== -->
+        <section class="story-section px-6 sm:px-12 md:px-20 lg:px-32 py-28 md:py-44">
+            <div class="mb-14 md:mb-20 overflow-hidden">
+                <h2 class="section-headline text-4xl sm:text-6xl md:text-7xl lg:text-8xl leading-[0.95] tracking-tighter drop-shadow-[0_6px_28px_rgba(0,0,0,0.75)]">
+                    <span class="block font-light italic text-emerald-200/80">Commanding the</span>
+                    <span class="block font-black uppercase text-white mt-1">National Arena</span>
+                </h2>
+            </div>
+
+            <div class="max-w-5xl space-y-12 md:space-y-16 pointer-events-auto">
+                <p class="kinetic-paragraph text-2xl sm:text-4xl md:text-5xl leading-[1.2] tracking-tight font-light text-neutral-200 drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
+                    When it comes to <span class="kw-italic">competitive excellence</span>, the <span class="kw-bold-italic">Rajans</span> consistently set the standard. Over the past three years alone, <span class="kw-bold">DRCICTS</span> has achieved an <span class="kw-italic">extraordinary streak of success</span>, securing over <span class="kw-bold-italic text-white bg-emerald-500/20 border border-emerald-400/30 px-3 py-0.5 rounded-lg">15 overall championship titles</span> across Sri Lanka’s most prestigious inter-school and national tech competitions, including BTUI, KHAOS, and more.
+                </p>
+
+                <p class="kinetic-paragraph text-xl sm:text-3xl md:text-4xl lg:text-[2.6rem] leading-[1.28] tracking-tight font-light text-neutral-300 drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
+                    Beyond dominating the competition circuit, the society also hosts <span class="kw-bold-italic text-white">SYNC</span>, Sri Lanka’s <span class="kw-italic">premier next-generation ICT arena</span>. From cutting-edge workshops to <span class="kw-italic">electrifying gaming spectacles</span> at the <span class="kw-bold">College Auditorium</span>, flagship events like <span class="kw-bold-italic">SYNC '25</span> showcase the Rajans' ability to <span class="kw-bold">unite</span>, <span class="kw-italic">inspire</span>, and <span class="kw-bold">lead</span> the country's youth tech community.
+                </p>
+            </div>
+        </section>
+
+        <!-- KINETIC DIVIDER BAND 2 -->
+        <div class="py-10 md:py-16 border-y border-white/15 overflow-hidden bg-black/35 backdrop-blur-sm">
+            <div class="marquee-wrapper">
+                <div class="marquee-track marquee-right text-4xl sm:text-6xl md:text-7xl tracking-tighter">
+                    <span class="mx-6 font-black">RAJANS_ICT_DAY</span>
+                    <span class="mx-6 font-light italic text-emerald-300/70">NEXTGEN</span>
+                    <span class="mx-6 font-black italic">SYNC '25</span>
+                    <span class="mx-6 font-light text-neutral-400">DRCICTS</span>
+                    <span class="mx-6 font-black">RAJANS_ICT_DAY</span>
+                    <span class="mx-6 font-light italic text-emerald-300/70">NEXTGEN</span>
+                    <span class="mx-6 font-black italic">SYNC '25</span>
+                    <span class="mx-6 font-light text-neutral-400">DRCICTS</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             ACT III: TAKING RAJAN EXCELLENCE TO THE WORLD
+        ========================================================== -->
+        <section class="story-section px-6 sm:px-12 md:px-20 lg:px-32 py-28 md:py-44">
+            <div class="mb-14 md:mb-20 overflow-hidden">
+                <h2 class="section-headline text-4xl sm:text-6xl md:text-7xl lg:text-8xl leading-[0.95] tracking-tighter drop-shadow-[0_6px_28px_rgba(0,0,0,0.75)]">
+                    <span class="block font-black uppercase text-white">Taking Rajan Excellence</span>
+                    <span class="block font-light italic text-emerald-200/80 mt-1">to the World</span>
+                </h2>
+            </div>
+
+            <div class="max-w-5xl space-y-12 md:space-y-16 pointer-events-auto">
+                <p class="kinetic-paragraph text-2xl sm:text-4xl md:text-5xl leading-[1.2] tracking-tight font-light text-neutral-200 drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
+                    The ambition of the <span class="kw-bold-italic">Rajans</span> reaches far beyond the borders of <span class="kw-bold">Sri Lanka</span>, making a lasting mark on the <span class="kw-italic">international stage</span>.
+                </p>
+
+                <p class="kinetic-paragraph text-xl sm:text-3xl md:text-4xl lg:text-[2.6rem] leading-[1.28] tracking-tight font-light text-neutral-300 drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
+                    Following the remarkable milestone of Past President <span class="kw-bold-italic">Malitha Bandara</span>, who represented Sri Lanka at the <span class="kw-bold">2025 International Olympiad in Informatics</span> in <span class="kw-italic">Bolivia</span>, the <span class="kw-bold">Dharmaraja ICT team</span> continues to prove its calibre against the <span class="kw-italic">world's best</span>—competing in high-stakes international hackathons and earning global Top 10 rankings in arenas such as HackX, Daydream, and beyond.
+                </p>
+
+                <p class="kinetic-paragraph text-xl sm:text-3xl md:text-4xl lg:text-[2.6rem] leading-[1.28] tracking-tight font-light text-neutral-200 drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
+                    Driven by <span class="kw-italic">passion</span>, <span class="kw-bold">resilience</span>, and an <span class="kw-italic">unyielding spirit of discovery</span>, <span class="kw-bold">DRCICTS</span> continues to redefine glory for generations to come.
+                </p>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ACT IV: ICTDAY — SYNC '26 (FINALE)
+        ========================================================== -->
+        <section id="sync26-pin-section" class="relative min-h-screen flex flex-col justify-center px-6 sm:px-12 md:px-20 lg:px-32 py-28 md:py-40 border-t border-white/15">
+            <div class="mb-14 md:mb-20">
+                <div class="overflow-hidden">
+                    <div id="sync26-kicker" class="text-sm sm:text-base md:text-lg font-bold tracking-[0.35em] uppercase text-emerald-300 mb-3">
+                        ICTDAY
+                    </div>
+                </div>
+                <div class="overflow-hidden">
+                    <h2 id="sync26-title" class="text-5xl sm:text-7xl md:text-8xl lg:text-[7.5rem] leading-[0.9] tracking-tighter font-black uppercase text-white drop-shadow-[0_6px_28px_rgba(0,0,0,0.75)]">
+                        SYNC '26<span class="font-light italic text-emerald-300/70">:</span>
+                    </h2>
+                </div>
+                <div class="overflow-hidden mt-2">
+                    <div id="sync26-subtitle" class="text-3xl sm:text-5xl md:text-6xl lg:text-7xl leading-[1.02] tracking-tight font-light italic text-white">
+                        In Sync With The Future
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-5xl space-y-12 md:space-y-16 pointer-events-auto">
+                <p class="kinetic-paragraph text-2xl sm:text-4xl md:text-5xl leading-[1.2] tracking-tight font-light text-neutral-200 drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
+                    Building on this proud legacy, <span class="kw-bold-italic">SYNC '26</span> returns as Dharmaraja College's flagship annual inter-school ICT competition and technology showcase, engineered under the vision <span class="kw-bold-italic">"In Sync With The Future."</span>
+                </p>
+
+                <p class="kinetic-paragraph text-xl sm:text-3xl md:text-4xl lg:text-[2.6rem] leading-[1.28] tracking-tight font-light text-neutral-300 drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
+                    Designed as a converging arena where <span class="kw-italic">creative intellect</span> meets <span class="kw-bold">computational mastery</span>, the event unites <span class="kw-bold-italic">eight distinct competitive disciplines</span> spanning <span class="kw-bold">algorithmic coding</span>, <span class="kw-italic">web architecture</span>, <span class="kw-bold">game creation</span>, <span class="kw-italic">multimedia storytelling</span>, <span class="kw-bold">esports</span>, and <span class="kw-italic">live quiz mastery</span>.
+                </p>
+
+                <p class="kinetic-paragraph text-xl sm:text-3xl md:text-4xl lg:text-[2.6rem] leading-[1.28] tracking-tight font-light text-neutral-200 pb-12 drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
+                    Whether competing individually in creative and coding brackets or representing their schools on stage in <span class="kw-bold-italic">Odyssey</span> and <span class="kw-bold">ASPECT</span>, every participant steps into an authentic testing ground built for <span class="kw-bold">collaboration</span>, <span class="kw-italic">speed</span>, and <span class="kw-bold-italic">originality</span>.
+                </p>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ACT V: RETURN TO FULL STUDIO FRAME AT END OF SCROLL
+        ========================================================== -->
+        <div id="finale-return-spacer" class="w-full h-[115vh]"></div>
+
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. ENGAGING WEB ART BACKGROUND & MULTI-STAGE PARTICLE LOGO
+        // ==========================================
+        const codeCanvas = document.getElementById('codeCanvas');
+        const ctx = codeCanvas.getContext('2d');
+        const artStage = document.getElementById('artStage');
+        const stageSpotlight = document.getElementById('stageSpotlight');
+        const particleCanvas = document.getElementById('particleCanvas');
+
+        const imgSources = [
+            'https://raw.githubusercontent.com/rajansphotography/sync/main/3.jpg',
+            'https://cdn.jsdelivr.net/gh/rajansphotography/sync@main/3.jpg',
+            'https://github.com/rajansphotography/sync/blob/main/3.jpg?raw=true'
+        ];
+
+        const baseArt = document.getElementById('baseArt');
+        const glitchSliceA = document.getElementById('glitchSliceA');
+        const glitchSliceB = document.getElementById('glitchSliceB');
+        const chromaEmerald = document.getElementById('chromaEmerald');
+        const chromaMint = document.getElementById('chromaMint');
+        let srcIndex = 0;
+
+        baseArt.onerror = () => {
+            srcIndex++;
+            if (srcIndex < imgSources.length) {
+                const nextUrl = imgSources[srcIndex];
+                baseArt.src = nextUrl;
+                glitchSliceA.src = nextUrl;
+                glitchSliceB.src = nextUrl;
+                chromaEmerald.src = nextUrl;
+                chromaMint.src = nextUrl;
+            }
+        };
+
+        const state = {
+            mouse: { x: 0.5, y: 0.5, targetX: 0.5, targetY: 0.5 },
+            pulseIntensity: 1.0,
+            time: 0,
+            scrollProgress: 0,
+            middleBlend: 0,
+            bottomBlend: 0
+        };
+
+        // ------------------------------------------
+        // 2A. THREE.JS 3D STAGE-REACTIVE PARTICLE LOGO SCULPTURE
+        //     - Top Hero: Pure White (50% opacity)
+        //     - Middle Typography Scroll: Two-Tone Moving Dark Emerald & Deep Forest Green
+        //     - Very Bottom Finale: Pure White (50% opacity)
+        // ------------------------------------------
+        let threeRenderer, threeScene, threeCamera, particleMesh;
+        const PARTICLE_COUNT = 26000;
+        const particleTargets = new Float32Array(PARTICLE_COUNT * 3);
+        const particleCurrent = new Float32Array(PARTICLE_COUNT * 3);
+        const particleSeeds = new Float32Array(PARTICLE_COUNT);
+        const dummyObj = new THREE.Object3D();
+        const tmpColor = new THREE.Color();
+
+        function initThreeParticles() {
+            threeRenderer = new THREE.WebGLRenderer({
+                canvas: particleCanvas,
+                alpha: true,
+                antialias: true,
+                powerPreference: 'high-performance'
+            });
+            threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            threeRenderer.setSize(window.innerWidth, window.innerHeight);
+
+            threeScene = new THREE.Scene();
+            threeCamera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 400);
+            threeCamera.position.set(0, 0, 88);
+
+            // Seed initial scattered particles in pure white for the start screen
+            for (let i = 0; i < PARTICLE_COUNT; i++) {
+                const idx = i * 3;
+                const angle = Math.random() * Math.PI * 2;
+                const radius = 15 + Math.random() * 65;
+                particleCurrent[idx] = Math.cos(angle) * radius;
+                particleCurrent[idx + 1] = Math.sin(angle) * radius;
+                particleCurrent[idx + 2] = (Math.random() - 0.5) * 60;
+
+                particleTargets[idx] = particleCurrent[idx];
+                particleTargets[idx + 1] = particleCurrent[idx + 1];
+                particleTargets[idx + 2] = particleCurrent[idx + 2];
+
+                particleSeeds[i] = Math.random();
+            }
+
+            const geo = new THREE.TetrahedronGeometry(0.28);
+            const mat = new THREE.MeshBasicMaterial({
+                color: 0xffffff,
+                transparent: true,
+                opacity: 1.0,
+                blending: THREE.NormalBlending,
+                depthWrite: false
+            });
+
+            particleMesh = new THREE.InstancedMesh(geo, mat, PARTICLE_COUNT);
+            for (let i = 0; i < PARTICLE_COUNT; i++) {
+                const idx = i * 3;
+                dummyObj.position.set(particleCurrent[idx], particleCurrent[idx + 1], particleCurrent[idx + 2]);
+                dummyObj.updateMatrix();
+                particleMesh.setMatrixAt(i, dummyObj.matrix);
+                tmpColor.setRGB(1.0, 1.0, 1.0);
+                particleMesh.setColorAt(i, tmpColor);
+            }
+            particleMesh.instanceMatrix.needsUpdate = true;
+            if (particleMesh.instanceColor) particleMesh.instanceColor.needsUpdate = true;
+            threeScene.add(particleMesh);
+
+            // Load Dharmaraja ICT Outline Logo and sample opaque pixels into 3D coordinates
+            const logoImg = new Image();
+            logoImg.crossOrigin = 'anonymous';
+            logoImg.src = 'https://raw.githubusercontent.com/rajansphotography/sync/main/Dharmaraja%20_%20ICT_outline_.png';
+            logoImg.onload = () => {
+                const offCanvas = document.createElement('canvas');
+                const size = 320;
+                offCanvas.width = size;
+                offCanvas.height = size;
+                const offCtx = offCanvas.getContext('2d');
+                offCtx.drawImage(logoImg, 0, 0, size, size);
+
+                const imgData = offCtx.getImageData(0, 0, size, size).data;
+                const validPixels = [];
+
+                for (let y = 0; y < size; y += 1) {
+                    for (let x = 0; x < size; x += 1) {
+                        const pIdx = (y * size + x) * 4;
+                        const r = imgData[pIdx];
+                        const g = imgData[pIdx + 1];
+                        const b = imgData[pIdx + 2];
+                        const a = imgData[pIdx + 3];
+                        const brightness = (r + g + b) / 3;
+                        if (a > 60 && brightness > 30) {
+                            validPixels.push({
+                                x: (x / size - 0.5) * 76,
+                                y: -(y / size - 0.5) * 76,
+                                brightness: brightness / 255
+                            });
+                        }
+                    }
+                }
+
+                if (validPixels.length > 0) {
+                    for (let i = 0; i < PARTICLE_COUNT; i++) {
+                        const idx = i * 3;
+                        if (i < PARTICLE_COUNT * 0.85) {
+                            const sample = validPixels[Math.floor(Math.random() * validPixels.length)];
+                            particleTargets[idx] = sample.x + (Math.random() - 0.5) * 0.35;
+                            particleTargets[idx + 1] = sample.y + (Math.random() - 0.5) * 0.35;
+                            particleTargets[idx + 2] = (Math.random() - 0.5) * 6.5;
+                        } else {
+                            const theta = Math.random() * Math.PI * 2;
+                            const phi = Math.acos(2 * Math.random() - 1);
+                            const rad = 36 + Math.random() * 34;
+                            particleTargets[idx] = rad * Math.sin(phi) * Math.cos(theta);
+                            particleTargets[idx + 1] = rad * Math.sin(phi) * Math.sin(theta);
+                            particleTargets[idx + 2] = rad * Math.cos(phi) * 0.6;
+                        }
+                    }
+                }
+            };
+        }
+
+        function updateThreeParticles(time) {
+            if (!threeRenderer || !particleMesh) return;
+
+            const scrollAngleY = state.scrollProgress * Math.PI * 2.5 + time * 0.24;
+            const scrollAngleX = Math.sin(state.scrollProgress * Math.PI * 2) * 0.32 + (state.mouse.y - 0.5) * 0.35;
+            particleMesh.rotation.y = scrollAngleY + (state.mouse.x - 0.5) * 0.45;
+            particleMesh.rotation.x = scrollAngleX;
+
+            const zoomScale = 0.86 + state.middleBlend * 0.42;
+            particleMesh.scale.set(zoomScale, zoomScale, zoomScale);
+
+            const explodeFactor = (1 - state.middleBlend) * 18;
+            const mid = state.middleBlend;
+            const bot = state.bottomBlend;
+
+            // Update drop-shadow aura to match current stage polarity
+            if (bot > 0.45) {
+                particleCanvas.style.filter = 'drop-shadow(0 0 20px rgba(255, 255, 255, 0.25))';
+            } else if (mid > 0.35) {
+                particleCanvas.style.filter = 'drop-shadow(0 0 22px rgba(4, 120, 87, 0.45))';
+            } else {
+                particleCanvas.style.filter = 'drop-shadow(0 0 20px rgba(255, 255, 255, 0.25))';
+            }
+
+            for (let i = 0; i < PARTICLE_COUNT; i++) {
+                const idx = i * 3;
+                const seed = particleSeeds[i];
+                const tx = particleTargets[idx];
+                const ty = particleTargets[idx + 1];
+                const tz = particleTargets[idx + 2];
+
+                // Enhanced organic swirling flow during middle typography scroll
+                const swirlSpeed = 1.6 + mid * 1.4;
+                const swirlAmp = 0.45 + mid * 1.35;
+                const waveX = Math.sin(time * swirlSpeed + ty * 0.14 + seed * 6.28) * swirlAmp;
+                const waveY = Math.cos(time * (swirlSpeed * 0.9) + tx * 0.14 + seed * 6.28) * swirlAmp;
+
+                const targetX = tx * (1 + explodeFactor * 0.03) + waveX;
+                const targetY = ty * (1 + explodeFactor * 0.03) + waveY;
+                const targetZ = tz + Math.cos(time * 1.6 + idx * 0.01) * (0.6 + explodeFactor * 0.25 + mid * 1.1);
+
+                particleCurrent[idx] += (targetX - particleCurrent[idx]) * 0.085;
+                particleCurrent[idx + 1] += (targetY - particleCurrent[idx + 1]) * 0.085;
+                particleCurrent[idx + 2] += (targetZ - particleCurrent[idx + 2]) * 0.085;
+
+                dummyObj.position.set(particleCurrent[idx], particleCurrent[idx + 1], particleCurrent[idx + 2]);
+                dummyObj.updateMatrix();
+                particleMesh.setMatrixAt(i, dummyObj.matrix);
+
+                // 1) START & END HERO COLOR: Pure White Only (no black particles)
+                const whiteR = 1.0;
+                const whiteG = 1.0;
+                const whiteB = 1.0;
+
+                // 2) MIDDLE TYPOGRAPHY COLOR: Two Distinct Shades of Dark Green (no black)
+                const flowWave = 0.5 + 0.5 * Math.sin(time * 2.4 + tx * 0.11 + ty * 0.11 + seed * 5.0);
+                const isEmeraldShade = ((seed + flowWave * 0.45) % 1) > 0.45;
+                let midR, midG, midB;
+                if (isEmeraldShade) {
+                    // Shade A: Deep Dark Emerald Green (#065f46 -> #047857)
+                    midR = 0.02 + flowWave * 0.02;
+                    midG = 0.28 + flowWave * 0.16;
+                    midB = 0.18 + flowWave * 0.10;
+                } else {
+                    // Shade B: Rich Dark Pine / Forest Green (#052e16 -> #064e3b)
+                    midR = 0.015 + flowWave * 0.015;
+                    midG = 0.15 + flowWave * 0.11;
+                    midB = 0.09 + flowWave * 0.07;
+                }
+
+                // Blend smoothly: Pure White at Start -> Two-Tone Dark Green in Middle -> Pure White at Bottom
+                let r = whiteR * (1 - mid) + midR * mid;
+                let g = whiteG * (1 - mid) + midG * mid;
+                let b = whiteB * (1 - mid) + midB * mid;
+
+                r = r * (1 - bot) + whiteR * bot;
+                g = g * (1 - bot) + whiteG * bot;
+                b = b * (1 - bot) + whiteB * bot;
+
+                tmpColor.setRGB(r, g, b);
+                particleMesh.setColorAt(i, tmpColor);
+            }
+
+            particleMesh.instanceMatrix.needsUpdate = true;
+            if (particleMesh.instanceColor) particleMesh.instanceColor.needsUpdate = true;
+            threeRenderer.render(threeScene, threeCamera);
+        }
+
+        // ------------------------------------------
+        // 2B. CODE STREAM OVERLAY
+        // ------------------------------------------
+        let streams = [];
+        const WEB_DESIGN_SNIPPETS = [
+            '<section class="studio-grid">',
+            'display: grid; grid-template-columns: repeat(12, 1fr);',
+            'backdrop-filter: blur(24px) saturate(160%);',
+            'transform: translate3d(0, -12px, 40px);',
+            'background: radial-gradient(circle at 70% 40%, #10b981, transparent);',
+            'transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);',
+            'requestAnimationFrame(renderCinematicStage);',
+            'box-shadow: 0 24px 60px -15px rgba(6, 78, 59, 0.45);'
+        ];
+
+        function initCodeOverlay() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            codeCanvas.width = window.innerWidth * dpr;
+            codeCanvas.height = window.innerHeight * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            if (threeRenderer && threeCamera) {
+                threeCamera.aspect = window.innerWidth / window.innerHeight;
+                threeCamera.updateProjectionMatrix();
+                threeRenderer.setSize(window.innerWidth, window.innerHeight);
+            }
+
+            streams = [];
+            const rowSpacing = 34;
+            const totalRows = Math.ceil(window.innerHeight / rowSpacing);
+
+            for (let i = 0; i < totalRows; i++) {
+                const y = i * rowSpacing + 18;
+                const direction = i % 2 === 0 ? 1 : -1;
+                const speed = (0.25 + Math.random() * 0.55) * direction;
+                const snippetA = WEB_DESIGN_SNIPPETS[i % WEB_DESIGN_SNIPPETS.length];
+                const snippetB = WEB_DESIGN_SNIPPETS[(i + 3) % WEB_DESIGN_SNIPPETS.length];
+                const lineText = `${snippetA}   /* // */   ${snippetB}   /* // */   ${snippetA}`;
+
+                streams.push({
+                    x: Math.random() * window.innerWidth,
+                    y,
+                    speed,
+                    text: lineText,
+                    alpha: 0.08 + Math.random() * 0.09,
+                    fontSize: 11
+                });
+            }
+        }
+
+        function renderCodeOverlay() {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            ctx.clearRect(0, 0, w, h);
+            ctx.textBaseline = 'middle';
+
+            for (let i = 0; i < streams.length; i++) {
+                const s = streams[i];
+                ctx.font = `600 ${s.fontSize}px 'JetBrains Mono', monospace`;
+                const textWidth = ctx.measureText(s.text).width;
+
+                s.x += s.speed;
+                if (s.speed > 0 && s.x > textWidth) s.x -= textWidth;
+                else if (s.speed < 0 && s.x < -textWidth) s.x += textWidth;
+
+                const distFromCenterY = Math.abs(s.y - h * 0.5) / (h * 0.5);
+                const finalAlpha = s.alpha * (0.35 + 0.65 * distFromCenterY);
+
+                ctx.fillStyle = `rgba(52, 211, 153, ${finalAlpha.toFixed(3)})`;
+                ctx.fillText(s.text, s.x - textWidth, s.y);
+                ctx.fillText(s.text, s.x, s.y);
+                ctx.fillText(s.text, s.x + textWidth, s.y);
+            }
+        }
+
+        window.addEventListener('resize', initCodeOverlay);
+        window.addEventListener('mousemove', (e) => {
+            state.mouse.targetX = e.clientX / window.innerWidth;
+            state.mouse.targetY = e.clientY / window.innerHeight;
+        });
+        window.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) {
+                state.mouse.targetX = e.touches[0].clientX / window.innerWidth;
+                state.mouse.targetY = e.touches[0].clientY / window.innerHeight;
+            }
+        }, { passive: true });
+
+        function animate(now) {
+            requestAnimationFrame(animate);
+            state.time += 0.016;
+
+            state.mouse.x += (state.mouse.targetX - state.mouse.x) * 0.07;
+            state.mouse.y += (state.mouse.targetY - state.mouse.y) * 0.07;
+
+            const offsetX = state.mouse.x - 0.5;
+            const offsetY = state.mouse.y - 0.5;
+
+            const organicBreath = Math.sin(state.time * 0.85) * 0.018;
+            const scrollZoom = 1.05 + organicBreath + state.middleBlend * 0.25;
+            const scrollParallaxY = -Math.sin(state.scrollProgress * Math.PI) * 38;
+
+            const tiltY = offsetX * 11;
+            const tiltX = -offsetY * 8.5;
+            const shiftX = -offsetX * 28;
+            const shiftY = -offsetY * 20 + scrollParallaxY;
+
+            const spotX = (58 + offsetX * 26 + Math.sin(state.time * 0.6) * 4).toFixed(1);
+            const spotY = (42 + offsetY * 24 + Math.cos(state.time * 0.5) * 3).toFixed(1);
+            stageSpotlight.style.setProperty('--spot-x', `${spotX}%`);
+            stageSpotlight.style.setProperty('--spot-y', `${spotY}%`);
+
+            baseArt.style.transform = `perspective(1100px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) translate3d(${shiftX.toFixed(1)}px, ${shiftY.toFixed(1)}px, 16px) scale(${scrollZoom.toFixed(4)})`;
+            baseArt.style.opacity = (0.96 - state.middleBlend * 0.22).toFixed(3);
+
+            const pulse = 0.5 + 0.5 * Math.sin(state.time * 1.5);
+            const spread = (6 + pulse * 16) * state.pulseIntensity;
+            const cxPct = `${(54 + offsetX * 18).toFixed(1)}%`;
+            const cyPct = `${(46 + offsetY * 18).toFixed(1)}%`;
+
+            chromaEmerald.style.setProperty('--cx', cxPct);
+            chromaEmerald.style.setProperty('--cy', cyPct);
+            chromaMint.style.setProperty('--cx', cxPct);
+            chromaMint.style.setProperty('--cy', cyPct);
+
+            chromaEmerald.style.opacity = ((0.30 + pulse * 0.26) * (1 - state.middleBlend * 0.2)).toFixed(3);
+            chromaMint.style.opacity = ((0.24 + pulse * 0.24) * (1 - state.middleBlend * 0.2)).toFixed(3);
+
+            chromaEmerald.style.filter = `blur(${(1.5 + pulse * 4).toFixed(1)}px) sepia(1) saturate(4.8) hue-rotate(105deg)`;
+            chromaMint.style.filter = `blur(${(1.5 + pulse * 4).toFixed(1)}px) sepia(1) saturate(3.8) hue-rotate(138deg)`;
+
+            chromaEmerald.style.transform = `perspective(1100px) rotateX(${(tiltX * 1.12).toFixed(2)}deg) rotateY(${(tiltY * 1.12).toFixed(2)}deg) translate3d(${(shiftX * 1.35 + spread).toFixed(1)}px, ${(shiftY * 1.35 - spread * 0.3).toFixed(1)}px, 28px) scale(${(scrollZoom + 0.005 + pulse * 0.015).toFixed(4)})`;
+            chromaMint.style.transform = `perspective(1100px) rotateX(${(tiltX * 1.12).toFixed(2)}deg) rotateY(${(tiltY * 1.12).toFixed(2)}deg) translate3d(${(shiftX * 1.35 - spread).toFixed(1)}px, ${(shiftY * 1.35 + spread * 0.3).toFixed(1)}px, 28px) scale(${(scrollZoom + 0.005 + pulse * 0.015).toFixed(4)})`;
+
+            const cycle5s = (now % 5000) / 1000;
+            if (cycle5s < 0.24) {
+                const jitterA = (Math.random() - 0.5) * 22;
+                const jitterB = (Math.random() - 0.5) * 22;
+                const topClipA = 24 + Math.floor(Math.random() * 22);
+                const botClipA = topClipA + 7 + Math.floor(Math.random() * 10);
+                const topClipB = 50 + Math.floor(Math.random() * 20);
+                const botClipB = topClipB + 6 + Math.floor(Math.random() * 10);
+
+                glitchSliceA.style.opacity = (0.78 * (1 - state.middleBlend * 0.4)).toFixed(2);
+                glitchSliceA.style.clipPath = `inset(${topClipA}% 30% ${100 - botClipA}% 30%)`;
+                glitchSliceA.style.filter = 'sepia(1) hue-rotate(105deg) contrast(1.55) saturate(2.6)';
+                glitchSliceA.style.transform = `perspective(1100px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) translate3d(${(shiftX + jitterA).toFixed(1)}px, ${shiftY.toFixed(1)}px, 22px) scale(${(scrollZoom + 0.005).toFixed(4)})`;
+
+                glitchSliceB.style.opacity = (0.72 * (1 - state.middleBlend * 0.4)).toFixed(2);
+                glitchSliceB.style.clipPath = `inset(${topClipB}% 30% ${100 - botClipB}% 30%)`;
+                glitchSliceB.style.filter = 'sepia(1) hue-rotate(135deg) contrast(1.65) saturate(2.6)';
+                glitchSliceB.style.transform = `perspective(1100px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) translate3d(${(shiftX + jitterB).toFixed(1)}px, ${shiftY.toFixed(1)}px, 22px) scale(${(scrollZoom + 0.005).toFixed(4)})`;
+            } else {
+                glitchSliceA.style.opacity = '0';
+                glitchSliceB.style.opacity = '0';
+            }
+
+            updateThreeParticles(state.time);
+            renderCodeOverlay();
+        }
+
+        initThreeParticles();
+        initCodeOverlay();
+        requestAnimationFrame(animate);
+
+        // ==========================================
+        // 3. WORDMARK SWAP ANIMATION: RAJANS<b>ICT</b> <-> DRCICTS
+        // ==========================================
+        const heroWordmark = document.getElementById('heroWordmark');
+        const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#*';
+
+        function scrambleText(targetText, durationMs, onComplete) {
+            const startTime = performance.now();
+            const length = targetText.length;
+
+            function step(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(1, elapsed / durationMs);
+                const revealedCount = Math.floor(progress * length);
+
+                let output = '';
+                for (let i = 0; i < length; i++) {
+                    if (i < revealedCount) {
+                        output += targetText[i];
+                    } else {
+                        output += SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
+                    }
+                }
+
+                heroWordmark.textContent = output;
+
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                } else if (onComplete) {
+                    onComplete();
+                }
+            }
+
+            requestAnimationFrame(step);
+        }
+
+        function triggerWordmarkCycle() {
+            heroWordmark.classList.add('drcicts-active');
+            scrambleText('DRCICTS', 240, () => {
+                heroWordmark.textContent = 'DRCICTS';
+
+                setTimeout(() => {
+                    scrambleText('RAJANSICT', 240, () => {
+                        heroWordmark.classList.remove('drcicts-active');
+                        heroWordmark.innerHTML = 'RAJANS<b>ICT</b>';
+                    });
+                }, 3000);
+            });
+        }
+
+        setInterval(triggerWordmarkCycle, 7000);
+
+        // ==========================================
+        // 4. IOT / HACKX PILL (CHANGES ONLY ON PAGE RELOAD)
+        // ==========================================
+        const iotFilterLabel = document.getElementById('iotFilterLabel');
+        if (iotFilterLabel) {
+            const lastChoice = localStorage.getItem('rajansict_iot_pill');
+            const nextChoice = lastChoice === 'IoT' ? 'HackX' : 'IoT';
+            localStorage.setItem('rajansict_iot_pill', nextChoice);
+            iotFilterLabel.textContent = nextChoice;
+        }
+
+        // ==========================================
+        // 5. NATIONAL -> INTERNATIONAL TYPEWRITER (AFTER 3 SECONDS)
+        // ==========================================
+        const stageTypeText = document.getElementById('stageTypeText');
+        if (stageTypeText) {
+            setTimeout(() => {
+                const startWord = 'National';
+                const targetWord = 'International';
+                let currentLen = startWord.length;
+
+                const deleteInterval = setInterval(() => {
+                    if (currentLen > 0) {
+                        currentLen--;
+                        stageTypeText.textContent = startWord.slice(0, currentLen);
+                    } else {
+                        clearInterval(deleteInterval);
+                        let typeIdx = 0;
+                        const typeInterval = setInterval(() => {
+                            if (typeIdx < targetWord.length) {
+                                typeIdx++;
+                                stageTypeText.textContent = targetWord.slice(0, typeIdx);
+                            } else {
+                                clearInterval(typeInterval);
+                            }
+                        }, 65);
+                    }
+                }, 45);
+            }, 3000);
+        }
+
+        // ==========================================
+        // 6. INTERACTIVE STUDIO PORTFOLIO CONTROLS
+        // ==========================================
+        const PROJECTS = [
+            { title: 'Visual Identity & Poster Series', category: 'Graphic', year: '2026', client: 'DRCICTS' },
+            { title: 'Interactive Portal Architecture', category: 'Web', year: '2026', client: 'DRCICTS' },
+            { title: 'Valorant & CS Championship Arena', category: 'Esports', year: '2026', client: 'DRCICTS' },
+            { title: 'HackX Smart Campus Sensor Grid', category: 'IoT', year: '2026', client: 'DRCICTS' },
+            { title: 'Annual Inter-School ICT Bowl', category: 'Quiz', year: '2026', client: 'DRCICTS' },
+            { title: '3D Motion & Typography Kit', category: 'Graphic', year: '2025', client: 'DRCICTS' },
+            { title: 'Real-Time Tournament Bracket Engine', category: 'Web', year: '2026', client: 'DRCICTS' },
+            { title: 'Cyber League Live Broadcast HUD', category: 'Esports', year: '2025', client: 'DRCICTS' },
+            { title: 'HackX Autonomous Telemetry Node', category: 'IoT', year: '2026', client: 'DRCICTS' }
+        ];
+
+        let currentFilter = 'All';
+
+        const filterButtons = document.querySelectorAll('.filter-pill');
+        const worksDrawer = document.getElementById('worksDrawer');
+        const worksContainer = document.getElementById('worksContainer');
+        const drawerCategoryLabel = document.getElementById('drawerCategoryLabel');
+        const viewGridBtn = document.getElementById('viewGridBtn');
+
+        function renderProjects() {
+            const filtered = currentFilter === 'All'
+                ? PROJECTS
+                : PROJECTS.filter(p => p.category === currentFilter);
+
+            worksContainer.className = 'my-4 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5';
+
+            worksContainer.innerHTML = filtered.map((proj, idx) => `
+                <div class="group border border-white/15 bg-emerald-950/35 hover:bg-emerald-900/45 hover:border-emerald-400/50 rounded-lg p-4 transition-all cursor-pointer">
+                    <div class="flex items-center justify-between text-[10px] text-emerald-300/80 mb-6">
+                        <span>0${idx + 1} / ${proj.category}</span>
+                        <span>${proj.year}</span>
+                    </div>
+                    <h3 class="text-sm font-medium text-white group-hover:text-emerald-200 transition-colors">${proj.title}</h3>
+                    <p class="text-[11px] text-white/50 mt-1">${proj.client}</p>
+                </div>
+            `).join('');
+        }
+
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                const displayLabel = btn.id === 'iotFilterBtn' ? iotFilterLabel.textContent : currentFilter;
+                drawerCategoryLabel.textContent = `DRCICTS Showcase — ${displayLabel}`;
+                renderProjects();
+            });
+        });
+
+        viewGridBtn.addEventListener('click', () => {
+            renderProjects();
+            worksDrawer.classList.add('open');
+        });
+
+        document.getElementById('closeDrawerBtn').addEventListener('click', () => {
+            worksDrawer.classList.remove('open');
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                worksDrawer.classList.remove('open');
+            }
+        });
+
+        // ==========================================
+        // 7. LENIS SMOOTH SCROLL & CHARACTER-BY-CHARACTER KINETIC REVEALS
+        // ==========================================
+        document.addEventListener("DOMContentLoaded", () => {
+            const lenis = new Lenis({
+                duration: 1.25,
+                easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                smoothWheel: true,
+                touchMultiplier: 1.5
+            });
+
+            lenis.on('scroll', ScrollTrigger.update);
+
+            gsap.ticker.add((time) => {
+                lenis.raf(time * 1000);
+            });
+            gsap.ticker.lagSmoothing(0);
+
+            gsap.registerPlugin(ScrollTrigger);
+
+            const studioFrameWrapper = document.getElementById('studioFrameWrapper');
+            const progressBar = document.getElementById('progressBar');
+            const scrollCue = document.getElementById('scrollCue');
+
+            ScrollTrigger.create({
+                trigger: document.body,
+                start: "top top",
+                end: "bottom bottom",
+                onUpdate: (self) => {
+                    const p = self.progress;
+                    state.scrollProgress = p;
+                    progressBar.style.height = `${p * 100}%`;
+
+                    if (p > 0.015 && p < 0.96) {
+                        scrollCue.style.opacity = '0';
+                        scrollCue.style.transition = 'opacity 0.4s ease';
+                    } else {
+                        scrollCue.style.opacity = '1';
+                    }
+
+                    let frameAlpha = 0;
+                    if (p < 0.08) {
+                        frameAlpha = 1 - (p / 0.08);
+                    } else if (p > 0.88) {
+                        frameAlpha = (p - 0.88) / 0.12;
+                    } else {
+                        frameAlpha = 0;
+                    }
+
+                    frameAlpha = Math.max(0, Math.min(1, frameAlpha));
+                    state.middleBlend = 1 - frameAlpha;
+
+                    // Bottom pure-white transition factor (activates cleanly as we reach the bottom finale)
+                    state.bottomBlend = Math.max(0, Math.min(1, (p - 0.86) / 0.14));
+
+                    studioFrameWrapper.style.opacity = frameAlpha.toFixed(3);
+                    studioFrameWrapper.style.transform = `scale(${(0.95 + frameAlpha * 0.05).toFixed(4)})`;
+                    studioFrameWrapper.style.pointerEvents = frameAlpha > 0.5 ? 'auto' : 'none';
+
+                    // 50% opacity for pure white particles at start and bottom finale, higher visibility for dark greens in middle
+                    particleCanvas.style.opacity = (0.50 + state.middleBlend * 0.42).toFixed(3);
+                }
+            });
+
+            function splitTextIntoCharacters(element) {
+                const walker = document.createTreeWalker(
+                    element,
+                    NodeFilter.SHOW_TEXT,
+                    null,
+                    false
+                );
+
+                const textNodes = [];
+                let node;
+                while ((node = walker.nextNode())) {
+                    if (node.nodeValue.trim().length > 0) {
+                        textNodes.push(node);
+                    }
+                }
+
+                textNodes.forEach((textNode) => {
+                    const parent = textNode.parentNode;
+                    const parts = textNode.nodeValue.split(/(\s+)/);
+                    const fragment = document.createDocumentFragment();
+
+                    parts.forEach((part) => {
+                        if (part.trim().length === 0) {
+                            fragment.appendChild(document.createTextNode(part));
+                        } else {
+                            const wordSpan = document.createElement('span');
+                            wordSpan.className = 'word-wrap';
+
+                            for (const ch of part) {
+                                const charWrap = document.createElement('span');
+                                charWrap.className = 'char-wrap';
+
+                                const charInner = document.createElement('span');
+                                charInner.className = 'char-inner';
+                                charInner.textContent = ch;
+
+                                charWrap.appendChild(charInner);
+                                wordSpan.appendChild(charWrap);
+                            }
+
+                            fragment.appendChild(wordSpan);
+                        }
+                    });
+
+                    parent.replaceChild(fragment, textNode);
+                });
+            }
+
+            const paragraphs = document.querySelectorAll('.kinetic-paragraph');
+            paragraphs.forEach((p) => splitTextIntoCharacters(p));
+
+            gsap.fromTo('.hero-year',
+                { y: 60, opacity: 0, scale: 0.92, skewX: -6 },
+                {
+                    y: 0,
+                    opacity: 1,
+                    scale: 1,
+                    skewX: 0,
+                    duration: 1.4,
+                    ease: "expo.out",
+                    scrollTrigger: {
+                        trigger: '.hero-year',
+                        start: "top 88%",
+                        toggleActions: "play none none reverse"
+                    }
+                }
+            );
+
+            gsap.to('.hero-year', {
+                xPercent: 18,
+                opacity: 0.04,
+                ease: "none",
+                scrollTrigger: {
+                    trigger: '.hero-year',
+                    start: "top 25%",
+                    end: "bottom top",
+                    scrub: 1
+                }
+            });
+
+            paragraphs.forEach((paragraph) => {
+                const chars = paragraph.querySelectorAll('.char-inner');
+                const boldItalics = paragraph.querySelectorAll('.kw-bold-italic');
+
+                gsap.to(chars, {
+                    y: "0%",
+                    rotate: 0,
+                    opacity: 1,
+                    duration: 0.65,
+                    stagger: 0.0055,
+                    ease: "power3.out",
+                    scrollTrigger: {
+                        trigger: paragraph,
+                        start: "top 85%",
+                        end: "bottom 55%",
+                        toggleActions: "play none none reverse"
+                    }
+                });
+
+                boldItalics.forEach((el) => {
+                    gsap.fromTo(el,
+                        { skewX: -12, scale: 0.96 },
+                        {
+                            skewX: 0,
+                            scale: 1,
+                            ease: "power2.out",
+                            scrollTrigger: {
+                                trigger: el,
+                                start: "top 85%",
+                                end: "top 40%",
+                                scrub: 0.8
+                            }
+                        }
+                    );
+                });
+            });
+
+            const headlines = document.querySelectorAll('.section-headline');
+            headlines.forEach((headline) => {
+                const lines = headline.querySelectorAll('span');
+                gsap.fromTo(lines,
+                    { yPercent: 110, skewY: 4, opacity: 0 },
+                    {
+                        yPercent: 0,
+                        skewY: 0,
+                        opacity: 1,
+                        duration: 1.1,
+                        stagger: 0.14,
+                        ease: "expo.out",
+                        scrollTrigger: {
+                            trigger: headline,
+                            start: "top 85%",
+                            toggleActions: "play none none reverse"
+                        }
+                    }
+                );
+            });
+
+            document.querySelectorAll('.marquee-left').forEach((marqueeLeft) => {
+                gsap.fromTo(marqueeLeft,
+                    { xPercent: 0 },
+                    {
+                        xPercent: -35,
+                        ease: "none",
+                        scrollTrigger: {
+                            trigger: marqueeLeft,
+                            start: "top bottom",
+                            end: "bottom top",
+                            scrub: 0.6
+                        }
+                    }
+                );
+            });
+
+            document.querySelectorAll('.marquee-right').forEach((marqueeRight) => {
+                gsap.fromTo(marqueeRight,
+                    { xPercent: -35 },
+                    {
+                        xPercent: 0,
+                        ease: "none",
+                        scrollTrigger: {
+                            trigger: marqueeRight,
+                            start: "top bottom",
+                            end: "bottom top",
+                            scrub: 0.6
+                        }
+                    }
+                );
+            });
+
+            const syncKicker = document.getElementById('sync26-kicker');
+            const syncTitle = document.getElementById('sync26-title');
+            const syncSubtitle = document.getElementById('sync26-subtitle');
+
+            gsap.fromTo(syncKicker,
+                { yPercent: 100, opacity: 0 },
+                {
+                    yPercent: 0,
+                    opacity: 1,
+                    duration: 1,
+                    ease: "expo.out",
+                    scrollTrigger: {
+                        trigger: '#sync26-pin-section',
+                        start: "top 80%",
+                        toggleActions: "play none none reverse"
+                    }
+                }
+            );
+
+            gsap.fromTo(syncTitle,
+                { yPercent: 100, scale: 0.9, opacity: 0 },
+                {
+                    yPercent: 0,
+                    scale: 1,
+                    opacity: 1,
+                    duration: 1.2,
+                    ease: "expo.out",
+                    scrollTrigger: {
+                        trigger: '#sync26-pin-section',
+                        start: "top 80%",
+                        toggleActions: "play none none reverse"
+                    }
+                }
+            );
+
+            gsap.fromTo(syncSubtitle,
+                { yPercent: 100, x: -30, opacity: 0 },
+                {
+                    yPercent: 0,
+                    x: 0,
+                    opacity: 1,
+                    duration: 1.2,
+                    delay: 0.15,
+                    ease: "expo.out",
+                    scrollTrigger: {
+                        trigger: '#sync26-pin-section',
+                        start: "top 80%",
+                        toggleActions: "play none none reverse"
+                    }
+                }
+            );
+        });
+    </script>
+</body>
+</html>

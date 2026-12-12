@@ -2248,13 +2248,21 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
   /* ---------- Smooth Native-FPS Cinematic Intro (Hero Video -> Section 001) ----------
      When the audience scrolls down into the hero video and lets go, play the hero video at
      its actual native 1.0x FPS rate while smoothly gliding the scroll track in lockstep all
-     the way into Section 001. Yields immediately on any wheel, touch, or keyboard input. */
+     the way into Section 001. Locks user scroll input until the motion finishes. */
   let lastHeroScrollY = window.scrollY;
   let lastHeroScrollDir = 1;
   let heroTouchActive = false;
   let heroSettleTimer = 0;
   let heroAutoSettling = false;
   let cancelHeroSettle: (() => void) | null = null;
+
+  function unlockHeroAutoScroll() {
+    if (!heroAutoSettling) return;
+    heroAutoSettling = false;
+    if (!introScrollLocked) {
+      lenis?.start();
+    }
+  }
 
   function abortHeroSettle() {
     if (heroSettleTimer) {
@@ -2273,7 +2281,7 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
         videoTarget = videoCurrent;
       } catch {}
     }
-    heroAutoSettling = false;
+    unlockHeroAutoScroll();
   }
 
   function startNativeVideoIntro() {
@@ -2291,6 +2299,7 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
 
     heroAutoSettling = true;
     allowNativeVideoPlay = true;
+    lenis?.stop();
 
     let nativePlaying = false;
     let cancelled = false;
@@ -2367,15 +2376,17 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
       applyScrollY(smoothedY);
       lastHeroScrollY = smoothedY;
 
-      const finished = (rawP >= 0.996 || heroVideo.ended) && Math.abs(heroEndY - smoothedY) < 1.5;
+      const finished =
+        ((rawP >= 0.996 || heroVideo.ended) && Math.abs(heroEndY - smoothedY) < 1.5) ||
+        elapsedSec > d + 2.5;
       if (finished) {
         applyScrollY(heroEndY);
         allowNativeVideoPlay = false;
         try {
           heroVideo.pause();
         } catch {}
-        heroAutoSettling = false;
         cancelHeroSettle = null;
+        unlockHeroAutoScroll();
         hasRevealedHud = true;
         syncHudVisibility();
         return;
@@ -2393,7 +2404,7 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
         videoCurrent = heroVideo.currentTime;
         videoTarget = videoCurrent;
       } catch {}
-      heroAutoSettling = false;
+      unlockHeroAutoScroll();
     };
 
     rafId = window.requestAnimationFrame(step);
@@ -2447,18 +2458,21 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
   listen(
     window,
     'wheel',
-    () => {
-      if (heroAutoSettling) abortHeroSettle();
+    (e: Event) => {
+      if (heroAutoSettling) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
     },
-    { passive: true }
+    { capture: true, passive: false }
   );
 
   listen(
     window,
     'touchstart',
     () => {
+      if (heroAutoSettling) return;
       heroTouchActive = true;
-      if (heroAutoSettling) abortHeroSettle();
       if (heroSettleTimer) {
         window.clearTimeout(heroSettleTimer);
         heroSettleTimer = 0;
@@ -2469,8 +2483,21 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
 
   listen(
     window,
+    'touchmove',
+    (e: Event) => {
+      if (heroAutoSettling) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    },
+    { capture: true, passive: false }
+  );
+
+  listen(
+    window,
     'touchend',
     () => {
+      if (heroAutoSettling) return;
       heroTouchActive = false;
       scheduleHeroAutoSettle(110);
     },
@@ -2486,21 +2513,27 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
     { passive: true }
   );
 
-  listen(window, 'keydown', (e: Event) => {
-    const key = (e as KeyboardEvent).key;
-    if (
-      heroAutoSettling &&
-      (key === 'ArrowDown' ||
-        key === 'ArrowUp' ||
-        key === 'PageDown' ||
-        key === 'PageUp' ||
-        key === 'Home' ||
-        key === 'End' ||
-        key === ' ')
-    ) {
-      abortHeroSettle();
-    }
-  });
+  listen(
+    window,
+    'keydown',
+    (e: Event) => {
+      const key = (e as KeyboardEvent).key;
+      if (
+        heroAutoSettling &&
+        (key === 'ArrowDown' ||
+          key === 'ArrowUp' ||
+          key === 'PageDown' ||
+          key === 'PageUp' ||
+          key === 'Home' ||
+          key === 'End' ||
+          key === ' ')
+      ) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    },
+    { capture: true, passive: false }
+  );
 
   cleanups.push(abortHeroSettle);
 
@@ -5601,65 +5634,6 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
       cardPushRaf = window.requestAnimationFrame(stepPush);
     };
 
-    const startPortalScrollToY = (targetY: number, dir: 1 | -1, cardIdOnLand: 0 | 1 = 0, continuous = false) => {
-      if (destroyed || reduceMotion) return;
-      const now = performance.now();
-      if (now < cardMagnetSuppressUntil || document.body.classList.contains('preloading')) return;
-      const startY = window.scrollY;
-      const distPx = Math.abs(targetY - startY);
-      if (distPx < 4) return;
-
-      if (cardSettleTimer) {
-        window.clearTimeout(cardSettleTimer);
-        cardSettleTimer = 0;
-      }
-      if (cardPushRaf) {
-        window.cancelAnimationFrame(cardPushRaf);
-        cardPushRaf = 0;
-      }
-
-      cardPushActive = true;
-      cardPushCardId = cardIdOnLand;
-      cardPushDir = dir;
-      cardPushStartY = startY;
-      cardPushTargetY = targetY;
-      cardPushStartMs = now;
-      cardPushContinuous = continuous;
-      clearCardBreath();
-      cardPushDurationMs = clamp((distPx / 2100) * 1000, 420, 660);
-
-      const stepPortal = (ts: number) => {
-        if (!cardPushActive || destroyed) return;
-        const elapsed = Math.max(0, ts - cardPushStartMs);
-        const rawT = clamp(elapsed / Math.max(1, cardPushDurationMs), 0, 1);
-        const eased = 1 - Math.pow(1 - rawT, 3);
-        const nextY = cardPushStartY + (cardPushTargetY - cardPushStartY) * eased;
-        applyArenasScrollY(nextY);
-        if (rawT >= 1 || Math.abs(cardPushTargetY - nextY) < 0.75) {
-          applyArenasScrollY(cardPushTargetY);
-          const wasContinuous = cardPushContinuous || ts - lastWheelEventMs < 180;
-          if (cardIdOnLand === 1) {
-            cardPresented.add(1);
-            if (wasContinuous && !arenasTouchActive) {
-              cardBreathCardId = 1;
-              cardBreathDir = dir;
-              cardBreathStartMs = ts;
-              cardBreathWheelAccum = 0;
-            }
-          } else {
-            cardPresented.delete(1);
-          }
-          cardPushActive = false;
-          cardPushCardId = 0;
-          cardPushContinuous = false;
-          cardPushRaf = 0;
-          return;
-        }
-        cardPushRaf = window.requestAnimationFrame(stepPortal);
-      };
-      cardPushRaf = window.requestAnimationFrame(stepPortal);
-    };
-
     const scheduleCardBoundarySettle = (delayMs: number) => {
       if (cardSettleTimer) {
         window.clearTimeout(cardSettleTimer);
@@ -5677,24 +5651,9 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
           return;
         }
 
-        const { startY, inRange, liveArenasP, liveP } = getArenasMetrics();
+        const { inRange, liveP } = getArenasMetrics();
         if (!inRange) return;
         clearPresentedOutside(liveP);
-
-        // Effortless Portal Flip Completion Magnet: a gentle forward nudge completes smoothly into Card 1;
-        // reverse scrolling glides cleanly back to the Cosmic parallax without stalling at ~90deg
-        if (liveArenasP > 0.003 && liveArenasP < PORTAL_SPAN + 0.025) {
-          const shouldFinishToCard1 =
-            (arenasLastScrollDir > 0 && liveArenasP >= 0.004) ||
-            (arenasLastScrollDir < 0 && liveArenasP >= PORTAL_SPAN * 0.78);
-          if (shouldFinishToCard1) {
-            const card1TargetY = getScrollYForCardP(CARD_MAGNET_ZONES[0].textPoint);
-            startPortalScrollToY(card1TargetY, 1, 1, false);
-          } else {
-            startPortalScrollToY(Math.max(0, startY - 4), -1, 0, false);
-          }
-          return;
-        }
 
         // Try directional match first, then fallback to any card whose fullscreen approach boundary was touched
         let match = findMatchingMagnetZone(liveP, arenasLastScrollDir);
@@ -5769,26 +5728,10 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
           clearCardBreath();
         }
 
-        // 3. Effortless Portal Flip Assist & Card Boundary Detection during mouse wheel scrolling
-        const { startY, inRange, liveArenasP, liveP } = getArenasMetrics();
+        // 3. Card Boundary Detection during mouse wheel scrolling (first portal flip stays 1:1 in sync with scroll)
+        const { inRange, liveP } = getArenasMetrics();
         if (!inRange) return;
         clearPresentedOutside(liveP);
-
-        // Forward turn from Long Parallax into Card 1 with a single smooth scroll
-        if (dir > 0 && liveArenasP >= 0.004 && liveArenasP < PORTAL_SPAN + 0.01 && !cardPresented.has(1)) {
-          we.preventDefault();
-          we.stopImmediatePropagation();
-          startPortalScrollToY(getScrollYForCardP(CARD_MAGNET_ZONES[0].textPoint), 1, 1, true);
-          return;
-        }
-
-        // Reverse turn back from Card 1 to Long Parallax just as smoothly
-        if (dir < 0 && liveArenasP > 0.004 && liveArenasP <= PORTAL_SPAN * 0.78) {
-          we.preventDefault();
-          we.stopImmediatePropagation();
-          startPortalScrollToY(Math.max(0, startY - 4), -1, 0, false);
-          return;
-        }
 
         const zone = findMatchingMagnetZone(liveP, dir);
         if (zone) {
@@ -6120,16 +6063,9 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
         if (Math.abs(scrollVel) > 0.012) {
           const motionDir: 1 | -1 = scrollVel > 0 ? 1 : -1;
           const recentWheel = now - lastWheelEventMs < 240;
-          if (motionDir > 0 && targetArenasP >= 0.004 && targetArenasP < portalSpan && !cardPresented.has(1)) {
-            startPortalScrollToY(getScrollYForCardP(CARD_MAGNET_ZONES[0].textPoint), 1, 1, recentWheel);
-          } else if (motionDir < 0 && targetArenasP > 0.004 && targetArenasP <= portalSpan * 0.78) {
-            const arenasStartY = window.scrollY + rect.top;
-            startPortalScrollToY(Math.max(0, arenasStartY - 4), -1, 0, false);
-          } else {
-            const zone = findMatchingMagnetZone(liveP, motionDir);
-            if (zone) {
-              startCardAutoPush(zone, motionDir, recentWheel);
-            }
+          const zone = findMatchingMagnetZone(liveP, motionDir);
+          if (zone) {
+            startCardAutoPush(zone, motionDir, recentWheel);
           }
         }
       }

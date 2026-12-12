@@ -1,0 +1,8 @@
+{
+  "name": "RAJANSICT — About & DRCICTS Chronicle",
+  "description": "The ICT Society of Dharmaraja College, Kandy (DRCICTS) — pioneering Sri Lanka's leading ICT experience from 1991 to SYNC '26.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
