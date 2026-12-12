@@ -1,7 +1,7 @@
 /* Scoped About Chronicle root & active html state (never pollutes Home/Registrations/Odyssey) */
 html.about-chronicle-active,
 html.about-chronicle-active body {
-  overflow-x: hidden;
+  overflow-x: clip;
   background-color: #e4fcf4;
 }
 
@@ -285,10 +285,15 @@ html.about-chronicle-active::-webkit-scrollbar {
   display: flex;
   align-items: center;
   justify-content: center;
-  pointer-events: auto;
+  pointer-events: none;
   mix-blend-mode: difference;
   transform-origin: center center;
   will-change: opacity, transform, filter;
+}
+
+#studioFrameWrapper .filter-pill,
+#studioFrameWrapper button {
+  pointer-events: auto;
 }
 
 #studioFrameColorLock {
@@ -755,23 +760,13 @@ html.about-chronicle-active::-webkit-scrollbar {
 .mobile-typo-radial-blur {
   position: absolute;
   inset: 0;
-  backdrop-filter: blur(34px);
-  -webkit-backdrop-filter: blur(34px);
-  -webkit-mask-image: radial-gradient(
+  /* Lightweight radial darkening instead of full-screen 34px backdrop-filter blur that stalls mobile touch scroll */
+  background: radial-gradient(
     ellipse 96% 68% at 50% 50%,
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 1) 42%,
-    rgba(0, 0, 0, 0.72) 64%,
-    rgba(0, 0, 0, 0.24) 84%,
-    rgba(0, 0, 0, 0) 100%
-  );
-  mask-image: radial-gradient(
-    ellipse 96% 68% at 50% 50%,
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 1) 42%,
-    rgba(0, 0, 0, 0.72) 64%,
-    rgba(0, 0, 0, 0.24) 84%,
-    rgba(0, 0, 0, 0) 100%
+    rgba(2, 16, 11, 0.42) 0%,
+    rgba(2, 16, 11, 0.32) 45%,
+    rgba(2, 16, 11, 0.12) 72%,
+    rgba(2, 16, 11, 0) 100%
   );
 }
 
@@ -800,8 +795,6 @@ html.about-chronicle-active::-webkit-scrollbar {
   z-index: 25;
   pointer-events: none;
   overflow: hidden;
-  backdrop-filter: blur(14px) saturate(165%);
-  -webkit-backdrop-filter: blur(14px) saturate(165%);
   will-change: opacity;
 }
 

@@ -834,7 +834,8 @@ export default function MobileAbout() {
       duration: 1.05,
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      touchMultiplier: 1.65,
+      syncTouch: false,
+      touchMultiplier: 1.0,
     });
     lenisRef.current = lenis;
 

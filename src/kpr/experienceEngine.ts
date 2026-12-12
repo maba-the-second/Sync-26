@@ -4002,6 +4002,8 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
     };
 
     const scheduleCosmicStopSnap = (delayMs: number) => {
+      // Never yank or fight native touch scroll momentum on mobile
+      if (profile.isMobile) return;
       clearCosmicSettleTimer();
       cosmicSettleTimer = safeTimeout(() => {
         cosmicSettleTimer = 0;
@@ -4057,6 +4059,8 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
     };
 
     const enforceCosmicBottomLock = () => {
+      // On mobile, let native touch momentum glide freely without forced scroll brakes
+      if (profile.isMobile) return false;
       if (destroyed || REDUCED || introScrollLocked || document.body.classList.contains('preloading')) return false;
       const now = performance.now();
       if (now < cosmicGateSuppressUntil) return false;
@@ -5654,6 +5658,8 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
     };
 
     const scheduleCardBoundarySettle = (delayMs: number) => {
+      // Never auto-push or hijack touch scroll momentum on mobile
+      if (profile.isMobile) return;
       if (cardSettleTimer) {
         window.clearTimeout(cardSettleTimer);
         cardSettleTimer = 0;
