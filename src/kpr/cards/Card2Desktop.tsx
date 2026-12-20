@@ -2,10 +2,10 @@ import { useEffect, useRef } from 'react';
 import { getSmartGyroController } from '../mobile/smartgyromobile.tsx';
 import './cardStyles.css';
 
-const LAYER_4_URL = 'https://raw.githubusercontent.com/rajansphotography/sync/main/4%203PC.png';
-const LAYER_3_URL = 'https://raw.githubusercontent.com/rajansphotography/sync/main/3%203PC.png';
-const LAYER_2_URL = 'https://raw.githubusercontent.com/rajansphotography/sync/main/2%203PC.png';
-const LAYER_1_URL = 'https://raw.githubusercontent.com/rajansphotography/sync/main/1%203PC.png';
+const LAYER_4_URL = './images/remote/4 3PC.webp';
+const LAYER_3_URL = './images/remote/3 3PC.webp';
+const LAYER_2_URL = './images/remote/2 3PC.webp';
+const LAYER_1_URL = './images/remote/1 3PC.webp';
 
 const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
 const rateFromFrameLerp = (c: number) => -60 * Math.log(1 - c);

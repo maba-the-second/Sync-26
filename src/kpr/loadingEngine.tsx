@@ -183,7 +183,7 @@ export const STAGED_MEDIA_PLAN: Record<LoadingStage, StageAssetSpec[]> = {
     {
       id: 'about-portrait',
       primaryUrl: mediaUrl('about-portrait'),
-      secondaryUrl: 'https://cdn.jsdelivr.net/gh/rajansphotography/sync@main/Hooded%20Figure%20in%20a%20Dissolving%20Clockscape.png',
+      secondaryUrl: './images/remote/Hooded Figure in a Dissolving Clockscape.webp',
       kind: 'image',
       pinDecoded: true,
     },
@@ -243,21 +243,21 @@ export const STAGED_MEDIA_PLAN: Record<LoadingStage, StageAssetSpec[]> = {
     // Card 1 shared CRT primary channel
     {
       id: 'card1-colombo',
-      primaryUrl: 'https://raw.githubusercontent.com/rajansphotography/sync/main/colombo.png',
+      primaryUrl: './images/remote/colombo.webp',
       kind: 'image',
       pinDecoded: true,
     },
     // Card 1 Mobile frame & button
     {
       id: 'card1-mobile-bg',
-      primaryUrl: 'https://raw.githubusercontent.com/rajansphotography/sync/main/crossM.png',
+      primaryUrl: './images/remote/crossM.webp',
       kind: 'image',
       viewport: 'mobile',
       pinDecoded: true,
     },
     {
       id: 'card1-mobile-red',
-      primaryUrl: 'https://raw.githubusercontent.com/rajansphotography/sync/main/redM.png',
+      primaryUrl: './images/remote/redM.webp',
       kind: 'image',
       viewport: 'mobile',
       pinDecoded: true,
@@ -265,14 +265,14 @@ export const STAGED_MEDIA_PLAN: Record<LoadingStage, StageAssetSpec[]> = {
     // Card 1 Desktop frame & button
     {
       id: 'card1-desktop-bg',
-      primaryUrl: 'https://raw.githubusercontent.com/rajansphotography/sync/main/cross.png',
+      primaryUrl: './images/remote/cross.webp',
       kind: 'image',
       viewport: 'desktop',
       pinDecoded: true,
     },
     {
       id: 'card1-desktop-red',
-      primaryUrl: 'https://raw.githubusercontent.com/rajansphotography/sync/main/red.png',
+      primaryUrl: './images/remote/red.webp',
       kind: 'image',
       viewport: 'desktop',
       pinDecoded: true,
@@ -280,21 +280,21 @@ export const STAGED_MEDIA_PLAN: Record<LoadingStage, StageAssetSpec[]> = {
     // Card 2 Mobile (Gamers Arena 9:16 gyro layers — downloaded while user is on Cosmic!)
     {
       id: 'card2-mobile-34',
-      primaryUrl: 'https://raw.githubusercontent.com/rajansphotography/sync/main/34.png',
+      primaryUrl: './images/remote/34.webp',
       kind: 'image',
       viewport: 'mobile',
       pinDecoded: true,
     },
     {
       id: 'card2-mobile-32',
-      primaryUrl: 'https://raw.githubusercontent.com/rajansphotography/sync/main/32.png',
+      primaryUrl: './images/remote/32.webp',
       kind: 'image',
       viewport: 'mobile',
       pinDecoded: true,
     },
     {
       id: 'card2-mobile-31',
-      primaryUrl: 'https://raw.githubusercontent.com/rajansphotography/sync/main/31.png',
+      primaryUrl: './images/remote/31.webp',
       kind: 'image',
       viewport: 'mobile',
       pinDecoded: true,
@@ -302,28 +302,28 @@ export const STAGED_MEDIA_PLAN: Record<LoadingStage, StageAssetSpec[]> = {
     // Card 2 Desktop (PC parallax layers — downloaded while user is on Cosmic!)
     {
       id: 'card2-desktop-bottom',
-      primaryUrl: 'https://raw.githubusercontent.com/rajansphotography/sync/main/4%203PC.png',
+      primaryUrl: './images/remote/4 3PC.webp',
       kind: 'image',
       viewport: 'desktop',
       pinDecoded: true,
     },
     {
       id: 'card2-desktop-3',
-      primaryUrl: 'https://raw.githubusercontent.com/rajansphotography/sync/main/3%203PC.png',
+      primaryUrl: './images/remote/3 3PC.webp',
       kind: 'image',
       viewport: 'desktop',
       pinDecoded: true,
     },
     {
       id: 'card2-desktop-2',
-      primaryUrl: 'https://raw.githubusercontent.com/rajansphotography/sync/main/2%203PC.png',
+      primaryUrl: './images/remote/2 3PC.webp',
       kind: 'image',
       viewport: 'desktop',
       pinDecoded: true,
     },
     {
       id: 'card2-desktop-1',
-      primaryUrl: 'https://raw.githubusercontent.com/rajansphotography/sync/main/1%203PC.png',
+      primaryUrl: './images/remote/1 3PC.webp',
       kind: 'image',
       viewport: 'desktop',
       pinDecoded: true,
@@ -331,13 +331,13 @@ export const STAGED_MEDIA_PLAN: Record<LoadingStage, StageAssetSpec[]> = {
     // Card 1 alternate channels
     {
       id: 'card1-kandy',
-      primaryUrl: 'https://raw.githubusercontent.com/rajansphotography/sync/main/kandy.png',
+      primaryUrl: './images/remote/kandy.webp',
       kind: 'image',
       pinDecoded: true,
     },
     {
       id: 'card1-galle',
-      primaryUrl: 'https://raw.githubusercontent.com/rajansphotography/sync/main/Galle.png',
+      primaryUrl: './images/remote/Galle.webp',
       kind: 'image',
       pinDecoded: true,
     },
@@ -355,14 +355,14 @@ export const STAGED_MEDIA_PLAN: Record<LoadingStage, StageAssetSpec[]> = {
     // Card 1 secret channel (New York)
     {
       id: 'card1-mobile-ny',
-      primaryUrl: 'https://raw.githubusercontent.com/rajansphotography/sync/main/Mnew%20york.png',
+      primaryUrl: './images/remote/Mnew york.webp',
       kind: 'image',
       viewport: 'mobile',
       pinDecoded: true,
     },
     {
       id: 'card1-desktop-ny',
-      primaryUrl: 'https://raw.githubusercontent.com/rajansphotography/sync/main/new%20york.png',
+      primaryUrl: './images/remote/new york.webp',
       kind: 'image',
       viewport: 'desktop',
       pinDecoded: true,
@@ -443,7 +443,6 @@ interface NetworkInfoLike {
 }
 
 const PRECONNECT_ORIGINS = [
-  'https://raw.githubusercontent.com',
   'https://sync.dharmaraja.lk',
 ];
 

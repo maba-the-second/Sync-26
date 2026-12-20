@@ -512,7 +512,7 @@ export function SyncGlobalHud() {
               >
                 ✕
               </button>
-              <img src="./images/logo.png" alt="Logo" className="w-8 opacity-85 drop-shadow-[0_0_10px_rgba(40,216,113,0.3)]" />
+              <img src="./images/logo.webp" alt="Logo" className="w-8 opacity-85 drop-shadow-[0_0_10px_rgba(40,216,113,0.3)]" />
               <div />
             </div>
           </div>

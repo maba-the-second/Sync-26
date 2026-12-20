@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { getSmartGyroController } from './smartgyromobile.tsx';
 
-const LAYER_34_URL = 'https://raw.githubusercontent.com/rajansphotography/sync/main/34.png';
-const LAYER_32_URL = 'https://raw.githubusercontent.com/rajansphotography/sync/main/32.png';
-const LAYER_31_URL = 'https://raw.githubusercontent.com/rajansphotography/sync/main/31.png';
+const LAYER_34_URL = './images/remote/34.webp';
+const LAYER_32_URL = './images/remote/32.webp';
+const LAYER_31_URL = './images/remote/31.webp';
 
 const DISPLACEMENT = {
   layer34: 2.8,
@@ -321,7 +321,7 @@ export function MobileGamingParallax() {
         }}
       />
 
-      {/* Alternating tilt-reactive hand lights masked from 31.png */}
+      {/* Alternating tilt-reactive hand lights masked from 31.webp */}
       <img
         ref={lightLeftRef}
         loading="lazy"

@@ -22,7 +22,7 @@ declare module '@react-three/fiber' {
 
 const ZOOM_DURATION = 6.0; // Exact 6-second camera zoom-in (Stage 1) before Stage 2 logo morph & scroll unlock
 const LOGO_GLYPH_COUNT = 17600; // Particles forming the emblem; remainder form ambient halo
-const LOGO_SRC = './images/odessy-logo.png';
+const LOGO_SRC = './images/odessy-logo.webp';
 
 const COMPOSITE_BG_SHADER = {
   uniforms: {
@@ -76,7 +76,7 @@ function createInitialTargets(count: number, stride: number): LogoTargetBuffers 
 }
 
 /**
- * Samples RGBA pixels from ./images/odessy-logo.png into normalized 3D particle coordinates
+ * Samples RGBA pixels from ./images/odessy-logo.webp into normalized 3D particle coordinates
  * and exact metallic logo colors while keeping ambient dust particles cohesive.
  */
 function buildTargetsFromImage(

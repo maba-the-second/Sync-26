@@ -43,37 +43,37 @@ const ABOUT_PILLARS: AboutPillar[] = [
 
 const SHOWREEL_ITEMS: FlexCarouselItem[] = [
   {
-    src: './images/odessy1.jpg',
+    src: './images/odessy1.webp',
     alt: 'Odyssey 2025 Grand Finale live stage competition',
     title: 'ODYSSEY 2025 — GRAND FINALE',
     subtitle: 'Live Stage Championship Showdown',
   },
   {
-    src: './images/odessy2.jpg',
+    src: './images/odessy2.webp',
     alt: 'Odyssey 2024 sentinel archival artwork',
     title: 'ODYSSEY 2024 — ARCHIVAL HIGHLIGHT',
     subtitle: 'Top 8 Qualifier & Finals Protocol',
   },
   {
-    src: './images/odessy3.jpg',
+    src: './images/odessy3.webp',
     alt: 'Odyssey 2023 refreshed identity showcase',
     title: 'ODYSSEY 2023 — REFRESHED IDENTITY',
     subtitle: 'A New Era of Inter-School IT Competition',
   },
   {
-    src: './images/odessy4.jpg',
+    src: './images/odessy4.webp',
     alt: 'Odyssey 2022 champions archive highlight',
     title: 'ODYSSEY 2022 — CHAMPIONS ARCHIVE',
     subtitle: 'Algorithmic Trials & Computing Trivia',
   },
   {
-    src: './images/odessy5.jpg',
+    src: './images/odessy5.webp',
     alt: 'Odyssey 2021 virtual gauntlet highlight',
     title: 'ODYSSEY 2021 — DIGITAL GAUNTLET',
     subtitle: 'Online League & Strategic Finals',
   },
   {
-    src: './images/odessy6.jpg',
+    src: './images/odessy6.webp',
     alt: 'Odyssey 2019 legacy highlight',
     title: 'ODYSSEY 2019 — LEGACY SHOWREEL',
     subtitle: '20+ Years of Dharmaraja ICT Heritage',

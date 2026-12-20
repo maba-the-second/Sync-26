@@ -8,25 +8,25 @@ import './cardStyles.css';
 const CHANNELS = [
   {
     name: 'CH 01 // COLOMBO',
-    url: 'https://raw.githubusercontent.com/rajansphotography/sync/main/colombo.png',
+    url: './images/remote/colombo.webp',
   },
   {
     name: 'CH 02 // KANDY',
-    url: 'https://raw.githubusercontent.com/rajansphotography/sync/main/kandy.png',
+    url: './images/remote/kandy.webp',
   },
   {
     name: 'CH 03 // GALLE',
-    url: 'https://raw.githubusercontent.com/rajansphotography/sync/main/Galle.png',
+    url: './images/remote/Galle.webp',
   },
 ];
 
 const SECRET_CHANNEL = {
   name: 'CH 99 // NEW YORK',
-  url: 'https://raw.githubusercontent.com/rajansphotography/sync/main/new%20york.png',
+  url: './images/remote/new york.webp',
 };
 
-const BG_LAYER_URL = 'https://raw.githubusercontent.com/rajansphotography/sync/main/cross.png';
-const RED_BTN_URL = 'https://raw.githubusercontent.com/rajansphotography/sync/main/red.png';
+const BG_LAYER_URL = './images/remote/cross.webp';
+const RED_BTN_URL = './images/remote/red.webp';
 
 const MATRIX_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*<>';
 const DOUBLE_CLICK_DELAY = 260;

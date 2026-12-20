@@ -1,8 +1,8 @@
 export const SYNC_AUDIO_URL =
-  'https://raw.githubusercontent.com/dulajbandara28-sketch/Rajans-Media-unit/main/ict%20day%20(mastered)1%20(1).wav';
+  './images/remote/ict day (mastered)1 (1).wav';
 
 export const LIAH_AUDIO_URL =
-  'https://raw.githubusercontent.com/dulajbandara28-sketch/Rajans-Media-unit/main/sync%20GTA%206%20versionmp3.mp3';
+  './images/remote/sync GTA 6 versionmp3.mp3';
 
 export const LOADING_LOOP_END_SEC = 1.45;
 export const REST_FLOOR = 6;

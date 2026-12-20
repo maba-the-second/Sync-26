@@ -9,8 +9,8 @@ const RIGHT_STEPS = [1, 2, 3, 4, 5, -1];
 const Z_STEPS = [-4, -8, -12, -16, -20, -4];
 
 const LEFT_CARD_IMAGES = [
-  './images/about-image.png',
-  './images/section4-image.png',
+  './images/about-image.webp',
+  './images/section4-image.webp',
   './images/trailer-side-media.webp',
   './images/face-traits.webp',
   './images/hero.webp',
@@ -20,8 +20,8 @@ const LEFT_CARD_IMAGES = [
 const RIGHT_CARD_IMAGES = [
   './images/hero-2.webp',
   './images/hero.webp',
-  './images/section4-image.png',
-  './images/about-image.png',
+  './images/section4-image.webp',
+  './images/about-image.webp',
   './images/trailer-side-media.webp',
   './images/face-traits.webp',
 ];

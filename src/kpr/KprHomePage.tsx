@@ -906,7 +906,7 @@ export function KprHomePage() {
                                 <img
                                   loading="eager"
                                   decoding="async"
-                                  src="https://raw.githubusercontent.com/rajansphotography/sync/main/colombo.png"
+                                  src="./images/remote/colombo.webp"
                                   alt="Graphic & Motion Arena Preview"
                                   className="c1m-screen-frame"
                                   style={{ transform: 'translate3d(0%, -4.2%, 0) scale(0.88)' }}
@@ -915,14 +915,14 @@ export function KprHomePage() {
                               <img
                                 loading="eager"
                                 decoding="async"
-                                src="https://raw.githubusercontent.com/rajansphotography/sync/main/crossM.png"
+                                src="./images/remote/crossM.webp"
                                 alt=""
                                 className="c1m-full-layer c1m-bg-layer"
                               />
                               <img
                                 loading="eager"
                                 decoding="async"
-                                src="https://raw.githubusercontent.com/rajansphotography/sync/main/redM.png"
+                                src="./images/remote/redM.webp"
                                 alt=""
                                 className="c1m-full-layer c1m-red-button-layer"
                               />
@@ -937,7 +937,7 @@ export function KprHomePage() {
                                 <img
                                   loading="eager"
                                   decoding="async"
-                                  src="https://raw.githubusercontent.com/rajansphotography/sync/main/colombo.png"
+                                  src="./images/remote/colombo.webp"
                                   alt="Graphic & Motion Arena Preview"
                                   className="c1d-screen-frame"
                                   style={{ transform: 'scale(1.035) translate3d(0%, 0%, 0)' }}
@@ -946,14 +946,14 @@ export function KprHomePage() {
                               <img
                                 loading="eager"
                                 decoding="async"
-                                src="https://raw.githubusercontent.com/rajansphotography/sync/main/cross.png"
+                                src="./images/remote/cross.webp"
                                 alt=""
                                 className="c1d-full-layer c1d-bg-layer"
                               />
                               <img
                                 loading="eager"
                                 decoding="async"
-                                src="https://raw.githubusercontent.com/rajansphotography/sync/main/red.png"
+                                src="./images/remote/red.webp"
                                 alt=""
                                 className="c1d-full-layer c1d-red-button-layer"
                               />
@@ -1003,14 +1003,14 @@ export function KprHomePage() {
               <img
                 loading="lazy"
                 decoding="async"
-                src="https://raw.githubusercontent.com/rajansphotography/sync/main/3%203PC.png"
+                src="./images/remote/3 3PC.webp"
                 alt=""
                 className="absolute inset-0 w-full h-full object-cover object-left scale-125 opacity-60"
               />
               <img
                 loading="lazy"
                 decoding="async"
-                src="https://raw.githubusercontent.com/rajansphotography/sync/main/2%203PC.png"
+                src="./images/remote/2 3PC.webp"
                 alt=""
                 className="absolute inset-0 w-full h-full object-cover object-left scale-125 opacity-75"
               />

@@ -43,37 +43,37 @@ const ABOUT_PILLARS: AboutPillar[] = [
 
 const SHOWREEL_ITEMS: FlexCarouselItem[] = [
   {
-    src: './images/aspect-1.png',
+    src: './images/aspect-1.webp',
     alt: 'Aspect E-sport Arena Valorant 5v5 stage placeholder',
     title: 'ASPECT — VALORANT 5V5 ARENA',
     subtitle: 'Inter-School Tactical Showdown',
   },
   {
-    src: './images/aspect-2.png',
+    src: './images/aspect-2.webp',
     alt: 'Aspect E-sport Arena Inter-School brackets placeholder',
     title: 'ASPECT — INTER-SCHOOL BRACKETS',
     subtitle: 'Official Tournament Mode & Map Veto',
   },
   {
-    src: './images/aspect-3.png',
+    src: './images/aspect-3.webp',
     alt: 'Aspect E-sport Arena COD4 LAN showdown placeholder',
     title: 'ASPECT — COD4 LAN SHOWDOWN',
     subtitle: 'Intra-School Dharmaraja College LAN',
   },
   {
-    src: './images/aspect-4.png',
+    src: './images/aspect-4.webp',
     alt: 'Aspect E-sport Arena competitive setup placeholder',
     title: 'ASPECT — PROMOD & COMPETITIVE LAN',
     subtitle: 'Referee-Supervised Arena Matches',
   },
   {
-    src: './images/aspect-5.png',
+    src: './images/aspect-5.webp',
     alt: 'Aspect E-sport Arena stage placeholder',
     title: 'ASPECT — SYNC\u201926 ESPORTS STAGE',
     subtitle: 'Grades 6\u201313 Competitive Divisions',
   },
   {
-    src: './images/aspect-6.png',
+    src: './images/aspect-6.webp',
     alt: 'Aspect E-sport Arena championship finals placeholder',
     title: 'ASPECT — CHAMPIONSHIP FINALS',
     subtitle: 'One Arena. One Game. Infinite Ways to Play.',
@@ -444,7 +444,7 @@ export function AspectPage() {
         >
           {/* Provided Arena Artwork Background (un-cropped so character heads are never cut off) */}
           <img
-            src="./images/aspect-bg.jpg"
+            src="./images/aspect-bg.webp"
             alt=""
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 w-full h-full object-contain object-right opacity-85"

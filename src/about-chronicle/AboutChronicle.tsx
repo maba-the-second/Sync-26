@@ -14,9 +14,9 @@ function detectMobileOrTablet(): boolean {
 }
 
 const IMG_SOURCES = [
-  'https://raw.githubusercontent.com/rajansphotography/sync/main/Hooded%20Figure%20in%20a%20Dissolving%20Clockscape.png',
-  'https://cdn.jsdelivr.net/gh/rajansphotography/sync@main/Hooded%20Figure%20in%20a%20Dissolving%20Clockscape.png',
-  'https://github.com/rajansphotography/sync/blob/main/Hooded%20Figure%20in%20a%20Dissolving%20Clockscape.png?raw=true',
+  './images/remote/Hooded Figure in a Dissolving Clockscape.webp',
+  './images/remote/Hooded Figure in a Dissolving Clockscape.webp',
+  './images/remote/Hooded Figure in a Dissolving Clockscape.webp',
 ];
 
 const WEB_DESIGN_SNIPPETS = [
