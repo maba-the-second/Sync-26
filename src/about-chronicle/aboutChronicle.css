@@ -591,9 +591,12 @@ html.about-chronicle-active::-webkit-scrollbar {
 
 .progress-bar {
   width: 100%;
-  height: 0%;
+  height: 100%;
   background: #6ee7b7;
   border-radius: 999px;
+  transform-origin: top;
+  transform: scaleY(0);
+  will-change: transform;
 }
 
 .scroll-cue {
@@ -683,6 +686,7 @@ html.about-chronicle-active::-webkit-scrollbar {
   overflow: hidden;
   white-space: nowrap;
   user-select: none;
+  contain: layout style;
 }
 
 .marquee-track {
@@ -696,6 +700,7 @@ html.about-chronicle-active::-webkit-scrollbar {
   flex-direction: column;
   justify-content: center;
   position: relative;
+  contain: layout style;
 }
 
 /* Subtle dark-emerald drop shadow on desktop chronicle typography so white text remains crisp over bright highlights */

@@ -579,6 +579,8 @@ export default function MobileAbout() {
 
     chromaEmerald.style.filter = 'blur(3px) sepia(1) saturate(3.2) hue-rotate(110deg)';
     chromaMint.style.filter = 'blur(3px) sepia(1) saturate(2.5) hue-rotate(118deg)';
+    glitchSliceA.style.filter = 'sepia(1) hue-rotate(110deg) contrast(1.48) saturate(2.1)';
+    glitchSliceB.style.filter = 'sepia(1) hue-rotate(118deg) contrast(1.52) saturate(2.0)';
 
     let rafId = 0;
     let frameTick = 0;
@@ -698,12 +700,10 @@ export default function MobileAbout() {
 
         glitchSliceA.style.opacity = (0.76 * (1 - state.middleBlend * 0.4)).toFixed(2);
         glitchSliceA.style.clipPath = `inset(${topClipA}% 24% ${100 - botClipA}% 24%)`;
-        glitchSliceA.style.filter = 'sepia(1) hue-rotate(110deg) contrast(1.48) saturate(2.1)';
         glitchSliceA.style.transform = `perspective(1100px) rotateX(${tiltXDeg.toFixed(2)}deg) rotateY(${tiltYDeg.toFixed(2)}deg) translate3d(${(shiftX + jitterA).toFixed(1)}px, ${shiftY.toFixed(1)}px, 24px) scale(${(scrollZoom + 0.005).toFixed(4)})`;
 
         glitchSliceB.style.opacity = (0.7 * (1 - state.middleBlend * 0.4)).toFixed(2);
         glitchSliceB.style.clipPath = `inset(${topClipB}% 24% ${100 - botClipB}% 24%)`;
-        glitchSliceB.style.filter = 'sepia(1) hue-rotate(118deg) contrast(1.52) saturate(2.0)';
         glitchSliceB.style.transform = `perspective(1100px) rotateX(${tiltXDeg.toFixed(2)}deg) rotateY(${tiltYDeg.toFixed(2)}deg) translate3d(${(shiftX + jitterB).toFixed(1)}px, ${shiftY.toFixed(1)}px, 24px) scale(${(scrollZoom + 0.005).toFixed(4)})`;
       } else {
         glitchSliceA.style.opacity = '0';
@@ -934,7 +934,7 @@ export default function MobileAbout() {
         onUpdate: (self) => {
           const p = self.progress;
           state.scrollProgress = p;
-          progressBar.style.height = `${p * 100}%`;
+          progressBar.style.transform = `scaleY(${p.toFixed(4)})`;
 
           if (p > 0.015 && p < 0.96) {
             scrollCue.style.opacity = '0';

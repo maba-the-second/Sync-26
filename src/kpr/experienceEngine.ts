@@ -2679,91 +2679,77 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
     const blurMult = 0;
     const motionMult = reduceMotion ? 0 : 1;
 
-    // Beat 1: Micro index badge (001) & Watch Now CTA exit first
+    // Unified fade-out & mix: all Section 001 elements dissolve and blend together at once
+    const tMix = sstep(0.0, 0.58, entry);
+    const tSoft = sstep(0.04, 0.62, entry);
+
     const badgeEl = s001ExitItems.badge;
     if (badgeEl) {
-      const t = sstep(0.0, 0.16, entry);
-      badgeEl.style.opacity = (1 - t).toFixed(3);
-      badgeEl.style.transform = motionMult ? `translate3d(0, ${(-t * 32).toFixed(2)}px, 0)` : '';
+      badgeEl.style.opacity = (1 - tMix).toFixed(3);
+      badgeEl.style.transform = motionMult ? `translate3d(0, ${(-tMix * 24).toFixed(2)}px, 0)` : '';
     }
 
     const ctaEl = s001ExitItems.cta;
     if (ctaEl) {
-      const t = sstep(0.03, 0.19, entry);
-      ctaEl.style.opacity = (1 - t).toFixed(3);
+      ctaEl.style.opacity = (1 - tMix).toFixed(3);
       ctaEl.style.transform = motionMult
-        ? `translate3d(${(t * 44).toFixed(2)}px, ${(t * 12).toFixed(2)}px, 0) scale(${(1 - t * 0.1).toFixed(4)})`
+        ? `translate3d(${(tMix * 28).toFixed(2)}px, ${(tMix * 10).toFixed(2)}px, 0) scale(${(1 - tMix * 0.08).toFixed(4)})`
         : '';
     }
 
-    // Beat 2: Lore description paragraph glides left & down into soft focus
     const loreEl = s001ExitItems.lore;
     if (loreEl) {
-      const t = sstep(0.1, 0.28, entry);
-      loreEl.style.opacity = (1 - t).toFixed(3);
+      loreEl.style.opacity = (1 - tMix).toFixed(3);
       loreEl.style.transform = motionMult
-        ? `translate3d(${(-t * 56).toFixed(2)}px, ${(t * 26).toFixed(2)}px, 0)`
+        ? `translate3d(${(-tMix * 32).toFixed(2)}px, ${(tMix * 16).toFixed(2)}px, 0)`
         : '';
-      loreEl.style.filter = blurMult && t > 0.02 ? `blur(${(t * 6).toFixed(1)}px)` : 'none';
+      loreEl.style.filter = blurMult && tMix > 0.02 ? `blur(${(tMix * 6).toFixed(1)}px)` : 'none';
     }
 
-    // Beat 3: Rotating compass watermark & winged crystal crest dissolve into depth
     const compassEl = s001ExitItems.compass;
     if (compassEl) {
-      const t = sstep(0.12, 0.34, entry);
-      compassEl.style.opacity = (1 - t).toFixed(3);
-      compassEl.style.scale = motionMult ? (1 + t * 0.35).toFixed(4) : '';
+      compassEl.style.opacity = (1 - tSoft).toFixed(3);
+      compassEl.style.scale = motionMult ? (1 + tSoft * 0.25).toFixed(4) : '';
     }
 
     const crestEl = s001ExitItems.crest;
     if (crestEl) {
-      const t = sstep(0.18, 0.36, entry);
-      crestEl.style.opacity = (1 - t).toFixed(3);
+      crestEl.style.opacity = (1 - tSoft).toFixed(3);
       crestEl.style.transform = motionMult
-        ? `translate3d(0, ${(t * 54).toFixed(2)}px, 0) scale(${(1 - t * 0.42).toFixed(4)}) rotate(${(-t * 14).toFixed(2)}deg)`
+        ? `translate3d(0, ${(tSoft * 32).toFixed(2)}px, 0) scale(${(1 - tSoft * 0.28).toFixed(4)}) rotate(${(-tSoft * 10).toFixed(2)}deg)`
         : '';
-      crestEl.style.filter = blurMult && t > 0.02 ? `blur(${(t * 5).toFixed(1)}px)` : 'none';
+      crestEl.style.filter = blurMult && tSoft > 0.02 ? `blur(${(tSoft * 5).toFixed(1)}px)` : 'none';
     }
 
-    // Beat 4: Headline words cascade off ONE BY ONE (EXPERIENCE -> ICT -> LEADING -> LANKA'S -> SRI; exact reverse on scroll up)
     const wordOrder = ['w5', 'w4', 'w3', 'w2', 'w1'] as const;
     wordOrder.forEach((key, idx) => {
       const el = s001ExitItems[key];
       if (!el) return;
-      const start = 0.24 + idx * 0.05;
-      const t = sstep(start, start + 0.15, entry);
-      const driftX = (idx - 2) * 14 * t;
-      el.style.opacity = (1 - t).toFixed(3);
+      const driftX = (idx - 2) * 10 * tMix;
+      el.style.opacity = (1 - tMix).toFixed(3);
       el.style.transform = motionMult
-        ? `translate3d(${driftX.toFixed(2)}px, ${(-t * 64).toFixed(2)}px, 0) scale(${(1 - t * 0.12).toFixed(4)}) skewY(${(-t * 3).toFixed(2)}deg)`
+        ? `translate3d(${driftX.toFixed(2)}px, ${(-tMix * 36).toFixed(2)}px, 0) scale(${(1 - tMix * 0.08).toFixed(4)})`
         : '';
-      el.style.filter = blurMult && t > 0.02 ? `blur(${(t * 8).toFixed(1)}px)` : 'none';
+      el.style.filter = blurMult && tMix > 0.02 ? `blur(${(tMix * 8).toFixed(1)}px)` : 'none';
     });
 
-    // Beat 5: Docked video holder & live docked #hero-morph-frame recede cleanly together
-    const tVid = sstep(0.42, 0.66, entry);
-    const vidBlur = blurMult && tVid > 0.02 ? `blur(${(tVid * 8).toFixed(1)}px)` : 'none';
     const holderEl = s001ExitItems['video-holder'];
     if (holderEl) {
-      holderEl.style.opacity = (1 - tVid).toFixed(3);
-      holderEl.style.translate = motionMult ? `0px ${(-tVid * 46).toFixed(2)}px` : '';
-      holderEl.style.scale = motionMult ? (1 - tVid * 0.22).toFixed(4) : '';
-      holderEl.style.filter = vidBlur;
+      holderEl.style.opacity = (1 - tSoft).toFixed(3);
+      holderEl.style.translate = motionMult ? `0px ${(-tSoft * 32).toFixed(2)}px` : '';
+      holderEl.style.scale = motionMult ? (1 - tSoft * 0.14).toFixed(4) : '';
     }
-    morphFrame.style.opacity = (1 - tVid).toFixed(3);
-    morphFrame.style.translate = motionMult ? `0px ${(-tVid * 46).toFixed(2)}px` : '';
-    morphFrame.style.scale = motionMult ? (1 - tVid * 0.22).toFixed(4) : '';
-    morphFrame.style.filter = vidBlur;
+    morphFrame.style.opacity = (1 - tSoft).toFixed(3);
+    morphFrame.style.translate = motionMult ? `0px ${(-tSoft * 32).toFixed(2)}px` : '';
+    morphFrame.style.scale = motionMult ? (1 - tSoft * 0.14).toFixed(4) : '';
 
-    // Beat 6: Hero 3D parallax portrait card sweeps off right in 3D last (and glides back in first on reverse scroll)
     const frameInner = s001ExitItems.frame;
     if (frameInner) {
-      const t = sstep(0.52, 0.78, entry);
-      frameInner.style.opacity = (1 - t).toFixed(3);
+      frameInner.style.opacity = (1 - tSoft).toFixed(3);
       frameInner.style.transform = motionMult
-        ? `translate3d(${(t * 132).toFixed(2)}px, ${(-t * 26).toFixed(2)}px, 0) scale(${(1 - t * 0.18).toFixed(4)}) rotateY(${(-t * 16).toFixed(2)}deg)`
+        ? `translate3d(${(tSoft * 64).toFixed(2)}px, ${(-tSoft * 18).toFixed(2)}px, 0) scale(${(1 - tSoft * 0.12).toFixed(4)}) rotateY(${(-tSoft * 10).toFixed(2)}deg)`
         : '';
-      frameInner.style.filter = blurMult && t > 0.02 ? `blur(${(t * 9.5).toFixed(1)}px)` : 'none';
+      frameInner.style.filter = blurMult && tSoft > 0.02 ? `blur(${(tSoft * 9.5).toFixed(1)}px)` : 'none';
     }
   }
 
@@ -2947,16 +2933,18 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
   syncHudVisibility = updatePersistentHud;
   updatePersistentHudNow();
 
+  const cachedCosmicSectionEl = $('cosmic-section');
+  const cachedArenasEl = $('arenas-section');
+  const cachedCosmicCardSheen = $('cosmic-card-sheen');
+
   ScrollTrigger.create({
     trigger: '#cosmic-section',
     start: 'top bottom',
     end: 'bottom top',
     scrub: true,
     onUpdate: () => {
-      const cosmicSectionEl = $('cosmic-section');
-      const arenasEl = $('arenas-section');
-      if (!cosmicSectionEl || !arenasEl) return;
-      const rect = cosmicSectionEl.getBoundingClientRect();
+      if (!cachedCosmicSectionEl || !cachedArenasEl) return;
+      const rect = cachedCosmicSectionEl.getBoundingClientRect();
       const isMobPortrait = isMobilePortraitViewport();
       const entrySpan = isMobPortrait ? window.innerHeight : window.innerHeight * 1.25;
       const entry = clamp((window.innerHeight - rect.top) / Math.max(1, entrySpan), 0, 1);
@@ -2968,8 +2956,8 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
         warmCard1Textures();
       }
 
-      const arenasRect = arenasEl.getBoundingClientRect();
-      const cosmicCardSheen = $('cosmic-card-sheen');
+      const arenasRect = cachedArenasEl.getBoundingClientRect();
+      const cosmicCardSheen = cachedCosmicCardSheen;
 
       if (isMobPortrait) {
         // Mobile portrait keeps its clean smooth opacity + scale crossfade (no per-frame blur filter on mobile GPU)

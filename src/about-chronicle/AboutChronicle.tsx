@@ -479,6 +479,8 @@ function DesktopAbout() {
     // Set static GPU-cached filters once instead of re-blurring full-screen layers every frame
     chromaEmerald.style.filter = 'blur(3px) sepia(1) saturate(3.2) hue-rotate(110deg)';
     chromaMint.style.filter = 'blur(3px) sepia(1) saturate(2.5) hue-rotate(118deg)';
+    glitchSliceA.style.filter = 'sepia(1) hue-rotate(110deg) contrast(1.48) saturate(2.1)';
+    glitchSliceB.style.filter = 'sepia(1) hue-rotate(118deg) contrast(1.52) saturate(2.0)';
 
     let rafId = 0;
     let frameTick = 0;
@@ -540,12 +542,10 @@ function DesktopAbout() {
 
         glitchSliceA.style.opacity = (0.78 * (1 - state.middleBlend * 0.4)).toFixed(2);
         glitchSliceA.style.clipPath = `inset(${topClipA}% 30% ${100 - botClipA}% 30%)`;
-        glitchSliceA.style.filter = 'sepia(1) hue-rotate(110deg) contrast(1.48) saturate(2.1)';
         glitchSliceA.style.transform = `perspective(1100px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) translate3d(${(shiftX + jitterA).toFixed(1)}px, ${shiftY.toFixed(1)}px, 22px) scale(${(scrollZoom + 0.005).toFixed(4)})`;
 
         glitchSliceB.style.opacity = (0.72 * (1 - state.middleBlend * 0.4)).toFixed(2);
         glitchSliceB.style.clipPath = `inset(${topClipB}% 30% ${100 - botClipB}% 30%)`;
-        glitchSliceB.style.filter = 'sepia(1) hue-rotate(118deg) contrast(1.52) saturate(2.0)';
         glitchSliceB.style.transform = `perspective(1100px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) translate3d(${(shiftX + jitterB).toFixed(1)}px, ${shiftY.toFixed(1)}px, 22px) scale(${(scrollZoom + 0.005).toFixed(4)})`;
       } else {
         glitchSliceA.style.opacity = '0';
@@ -736,7 +736,7 @@ function DesktopAbout() {
         onUpdate: (self) => {
           const p = self.progress;
           state.scrollProgress = p;
-          progressBar.style.height = `${p * 100}%`;
+          progressBar.style.transform = `scaleY(${p.toFixed(4)})`;
 
           if (p > 0.015 && p < 0.96) {
             scrollCue.style.opacity = '0';

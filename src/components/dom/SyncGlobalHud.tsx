@@ -233,12 +233,22 @@ export function SyncGlobalHud() {
       }
     };
 
+    let hudScrollRaf = 0;
+    const scheduleSubpageHud = () => {
+      if (hudScrollRaf) return;
+      hudScrollRaf = window.requestAnimationFrame(() => {
+        hudScrollRaf = 0;
+        updateSubpageHud();
+      });
+    };
+
     updateSubpageHud();
-    window.addEventListener('scroll', updateSubpageHud, { passive: true });
-    window.addEventListener('resize', updateSubpageHud, { passive: true });
+    window.addEventListener('scroll', scheduleSubpageHud, { passive: true });
+    window.addEventListener('resize', scheduleSubpageHud, { passive: true });
     return () => {
-      window.removeEventListener('scroll', updateSubpageHud);
-      window.removeEventListener('resize', updateSubpageHud);
+      if (hudScrollRaf) window.cancelAnimationFrame(hudScrollRaf);
+      window.removeEventListener('scroll', scheduleSubpageHud);
+      window.removeEventListener('resize', scheduleSubpageHud);
     };
   }, [isHomePage, isOdysseyStage1, activePage]);
 
