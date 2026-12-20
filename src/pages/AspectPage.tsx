@@ -128,7 +128,8 @@ const RULES: RuleCard[] = [
 export function AspectPage() {
   const setActiveSection = useAppStore((state) => state.setActiveSection);
   const setActivePage = useAppStore((state) => state.setActivePage);
-  const aspectStage2 = useAppStore((state) => state.aspectStage2);
+  // Aspect page has no stage-1 gate; content is always interactive.
+  const aspectStage2 = true;
   const scrollProgress = useAppStore((state) => state.scrollProgress);
   const showScrollHint = aspectStage2 && scrollProgress < 0.04;
 
