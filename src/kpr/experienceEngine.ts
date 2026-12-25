@@ -2009,7 +2009,7 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
       }
     }
 
-    const travel = isFinal ? (isMobileGyro ? 98 : 132) * vis : 0;
+    const travel = isFinal ? (isMobileGyro ? 28 : 132) * vis : 0;
     syncLayerDOM.forEach((item) => {
       const { layer, depthWrap, baseImg, cyanImg, magImg, beamWrap, mTop, mBot, mScan, revealed } = item;
       const pRatio = layer.zPlane / (950 - layer.zPlane);
@@ -2049,9 +2049,9 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
     const nx = (effPtr.x / window.innerWidth) * 2 - 1;
     const ny = (effPtr.y / window.innerHeight) * 2 - 1;
     const isMobileGyro = profile.isMobile && !pointer.active;
-    const moveAmp = isMobileGyro ? 30 : 14;
-    const tiltAmp = isMobileGyro ? 2.5 : 0.9;
-    const baseScale = isMobileGyro ? 1.095 : 1.028;
+    const moveAmp = isMobileGyro ? 8 : 14;
+    const tiltAmp = isMobileGyro ? 0.7 : 0.9;
+    const baseScale = isMobileGyro ? 1.035 : 1.028;
     const tx = -nx * moveAmp * k;
     // On desktop, transform-origin is pinned to 50% 0% and ty stays in [-6, 0] so the topmost video boundary is 100% visible
     const ty = isMobileGyro ? -ny * moveAmp * k : clamp(-ny * 4 * k, -6, 0);
@@ -3356,8 +3356,8 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
     const topShiftY = isMobileGyro ? 30 : 24;
     const botScale = isMobileGyro ? 1.15 : 1.16;
     const topScale = isMobileGyro ? 1.18 : 1.18;
-    const rotY = P.x * (isMobileGyro ? 10.5 : 6.5);
-    const rotX = -P.y * (isMobileGyro ? 9.0 : 5.5);
+    const rotY = P.x * (isMobileGyro ? 3.2 : 6.5);
+    const rotX = -P.y * (isMobileGyro ? 2.6 : 5.5);
     const rotZ = P.x * P.y * (isMobileGyro ? 2.8 : 1.8);
     layerBottom.style.transform = `translate3d(${(-P.x * botShiftX).toFixed(2)}px,${(-P.y * botShiftY).toFixed(2)}px,${(-12 - rad * (isMobileGyro ? 14 : 8)).toFixed(2)}px) rotateX(${(rotX * 0.5).toFixed(3)}deg) rotateY(${(rotY * 0.5).toFixed(3)}deg) rotateZ(${(-rotZ * 0.5).toFixed(3)}deg) scale(${botScale})`;
     layerTop.style.transform = `translate3d(${(-P.x * topShiftX).toFixed(2)}px,${(-P.y * topShiftY).toFixed(2)}px,${(16 + rad * (isMobileGyro ? 28 : 18)).toFixed(2)}px) rotateX(${rotX.toFixed(3)}deg) rotateY(${rotY.toFixed(3)}deg) rotateZ(${rotZ.toFixed(3)}deg) scale(${topScale})`;
@@ -4586,12 +4586,12 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
       // - Deep 4 background layers (idx 0..3) sweep smoothly in opposite focal depth so the scene feels deeply 3D
       //   without ever pushing the knight or crystal off the side of the screen
       const MOBILE_FOCAL_SHIFT: ReadonlyArray<{ x: number; y: number }> = [
-        { x: -70, y: -34 }, // cosmic-1 (deepest background)
-        { x: -52, y: -26 }, // cosmic-2
-        { x: -36, y: -19 }, // cosmic-3
-        { x: -20, y: -12 }, // cosmic-4
-        { x: 9, y: 7 },     // cosmic-5 (Knight — slight parallax only)
-        { x: 14, y: 10 },   // cosmic-6 (Crystal — slight parallax only)
+        { x: -20, y: -10 }, // cosmic-1 (deepest background)
+        { x: -15, y: -8 },  // cosmic-2
+        { x: -10, y: -5 },  // cosmic-3
+        { x: -6, y: -3 },   // cosmic-4
+        { x: 3, y: 2 },     // cosmic-5 (Knight — subtle parallax)
+        { x: 4, y: 3 },     // cosmic-6 (Crystal — subtle parallax)
       ];
       const mobPxScale = Math.min(1.2, Math.max(0.85, vw / 390));
 
@@ -4688,19 +4688,19 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
       const R = Math.max(sizePx * 0.5, 44);
       const edge = 0.35 + 0.65 * Math.sin(Math.min(1, Math.max(0, L.p)) * Math.PI);
 
-      // On mobile, feed gentle gyro-gravity impulse into the crystal physics so it subtly responds without flying sideways
+      // On mobile, feed very subtle gyro-gravity impulse into the crystal physics
       if (isMobCosmic && !pointer.active && !REDUCED && !phys.grab) {
-        phys.vx += mx * 36 * dt;
-        phys.vy += my * 32 * dt;
-        phys.vr += mx * 0.045 * dt;
+        phys.vx += mx * 10 * dt;
+        phys.vy += my * 9 * dt;
+        phys.vr += mx * 0.015 * dt;
       }
 
       stepPhysics(dt, restX, restY, R, smoothScrollDelta);
 
       // Subtle continuous crystal levitation on mobile so it visibly breathes even when the phone is stationary
-      const mobCrystalFloatX = isMobCosmic && !REDUCED ? Math.sin(time * 0.95 + 0.5) * 4.0 : 0;
-      const mobCrystalFloatY = isMobCosmic && !REDUCED ? Math.sin(time * 1.35) * 7.5 : 0;
-      const mobCrystalFloatR = isMobCosmic && !REDUCED ? Math.sin(time * 0.75) * 0.014 : 0;
+      const mobCrystalFloatX = isMobCosmic && !REDUCED ? Math.sin(time * 0.95 + 0.5) * 1.5 : 0;
+      const mobCrystalFloatY = isMobCosmic && !REDUCED ? Math.sin(time * 1.35) * 2.8 : 0;
+      const mobCrystalFloatR = isMobCosmic && !REDUCED ? Math.sin(time * 0.75) * 0.006 : 0;
 
       const offX = phys.x * edge + mobCrystalFloatX;
       const offY = phys.y * edge + mobCrystalFloatY;

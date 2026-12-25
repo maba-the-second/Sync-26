@@ -387,10 +387,10 @@ export function Card1Mobile() {
 
         const mX = currentX * motionP;
         const mY = currentY * motionP;
-        const moveX = -mX * 4.4;
-        const moveY = -mY * 3.4;
-        const rotY = mX * 7.2;
-        const rotX = -mY * 5.8;
+        const moveX = -mX * 1.4;
+        const moveY = -mY * 1.1;
+        const rotY = mX * 2.2;
+        const rotX = -mY * 1.8;
         parallaxWorld.style.transform = `translate3d(${moveX.toFixed(2)}%, ${moveY.toFixed(2)}%, 0) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
 
         if (isSecretActive) {

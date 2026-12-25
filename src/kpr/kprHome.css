@@ -637,6 +637,9 @@ body.ict-hover-active #tablet-srilankas-stage .tablet-srilankas-headline {
   50%, 100% { opacity: 0; }
 }
 #cosmic-track { height: 360vh; }
+@media (max-width: 767px) {
+  #cosmic-track { height: 220vh; }
+}
 
 /* ---------- PRELOADER & TOP-UP LOGO STAGE OVERLAY ---------- */
 html.intro-scroll-locked,

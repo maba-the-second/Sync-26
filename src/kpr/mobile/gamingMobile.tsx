@@ -6,10 +6,10 @@ const LAYER_32_URL = './images/remote/32.webp';
 const LAYER_31_URL = './images/remote/31.webp';
 
 const DISPLACEMENT = {
-  layer34: 2.8,
-  smoke: 4.0,
-  foregroundX: 7.8,
-  foregroundY: 6.0,
+  layer34: 1.0,
+  smoke: 1.4,
+  foregroundX: 2.4,
+  foregroundY: 1.9,
 };
 
 interface DeviceOrientationEventWithPermission {
@@ -221,7 +221,7 @@ export function MobileGamingParallax() {
       // Far background drifts opposite to foreground for vivid optical 3D parallax separation
       const bgTransform = `translate3d(${(currentX * DISPLACEMENT.layer34).toFixed(3)}%, ${(currentY * DISPLACEMENT.layer34).toFixed(3)}%, 0) scale(1.03)`;
       const smokeTransform = `translate3d(${(-currentX * DISPLACEMENT.smoke).toFixed(3)}%, ${(-currentY * DISPLACEMENT.smoke).toFixed(3)}%, 0) scale(1.04)`;
-      const fgTransform = `perspective(920px) rotateX(${(-currentY * 5.6).toFixed(2)}deg) rotateY(${(currentX * 6.8).toFixed(2)}deg) translate3d(${(-currentX * DISPLACEMENT.foregroundX).toFixed(3)}%, ${(-currentY * DISPLACEMENT.foregroundY).toFixed(3)}%, 0) scale(1.06)`;
+      const fgTransform = `perspective(920px) rotateX(${(-currentY * 1.8).toFixed(2)}deg) rotateY(${(currentX * 2.2).toFixed(2)}deg) translate3d(${(-currentX * DISPLACEMENT.foregroundX).toFixed(3)}%, ${(-currentY * DISPLACEMENT.foregroundY).toFixed(3)}%, 0) scale(1.03)`;
 
       layer34.style.transform = bgTransform;
       smokeLayer.style.transform = smokeTransform;

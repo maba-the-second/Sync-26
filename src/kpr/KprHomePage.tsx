@@ -362,7 +362,7 @@ export function KprHomePage() {
         {/* =========================================================
             SECTION 1: HERO VIDEO SCRUB + DOCKING INTO SECTION 001
             ========================================================= */}
-        <section id="hero-scroll-track" className="relative z-10 h-[360vh] bg-[#090c10]">
+        <section id="hero-scroll-track" className="relative z-10 h-[210vh] md:h-[360vh] bg-[#090c10]">
           <div
             id="hero-sticky-stage"
             className="sticky top-0 w-full overflow-hidden flex items-center justify-center bg-[#090c10]"
@@ -833,7 +833,7 @@ export function KprHomePage() {
         {/* =========================================================
             SECTION 3: 3D CRYSTAL PORTAL CARD TURN -> SCI-FI ARENAS SHOWCASE
             ========================================================= */}
-        <section id="arenas-section" className="relative z-30 w-full h-[900vh] bg-transparent">
+        <section id="arenas-section" className="relative z-30 w-full h-[460vh] md:h-[900vh] bg-transparent">
           <div
             id="sticky-viewport"
             className="sticky top-0 w-full h-[100svh] overflow-hidden flex items-center justify-center bg-transparent"
