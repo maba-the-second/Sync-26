@@ -3718,20 +3718,26 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
     });
     listen(window, 'resize', resize, { passive: true });
 
-    // Single shared THREE.WebGLRenderer on frontCanvas (single-pass full 360deg ring; zero backCanvas 2D allocation)
+    // Single shared THREE.WebGLRenderer on frontCanvas (single-pass full 360deg ring; zero backCanvas 2D allocation).
+    // On iOS Safari, skip WebGL ring renderer entirely so the Home page uses 0 WebGL contexts at boot (prevents Jetsam OOM crashes).
     let sharedRingRenderer: THREE.WebGLRenderer | null = null;
-    try {
-      sharedRingRenderer = new THREE.WebGLRenderer({
-        canvas: frontCanvas,
-        alpha: true,
-        antialias: false,
-        preserveDrawingBuffer: false,
-        powerPreference: profile.isMobile ? 'low-power' : 'high-performance',
-      });
-      sharedRingRenderer.setPixelRatio(profile.isIOS ? 0.75 : Math.min(profile.maxDpr, 1.25));
-      sharedRingRenderer.setClearColor(0x000000, 0);
-    } catch {
-      sharedRingRenderer = null;
+    if (!profile.isIOS) {
+      try {
+        sharedRingRenderer = new THREE.WebGLRenderer({
+          canvas: frontCanvas,
+          alpha: true,
+          antialias: false,
+          preserveDrawingBuffer: false,
+          powerPreference: profile.isMobile ? 'low-power' : 'high-performance',
+        });
+        sharedRingRenderer.setPixelRatio(Math.min(profile.maxDpr, 1.25));
+        sharedRingRenderer.setClearColor(0x000000, 0);
+      } catch {
+        sharedRingRenderer = null;
+      }
+    } else {
+      frontCanvas.width = 0;
+      frontCanvas.height = 0;
     }
     backCanvas.width = 0;
     backCanvas.height = 0;

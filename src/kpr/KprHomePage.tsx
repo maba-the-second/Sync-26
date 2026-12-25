@@ -58,6 +58,7 @@ export function KprHomePage() {
   const registerLayoutMode = useRegisterLayoutMode();
   const engineRef = useRef<ReturnType<typeof initKprExperience> | null>(null);
   const hasMountedViewportRef = useRef(false);
+  const [arenasMounted, setArenasMounted] = useState<boolean>(() => !isMobileViewport);
   const [ipVisitBars, setIpVisitBars] = useState<number>(1);
   const [callSupportPhase, setCallSupportPhase] = useState<'idle' | 'active' | 'exiting'>('idle');
   const [callLogoOrigin, setCallLogoOrigin] = useState<{ x: number; y: number; scale: number }>({
@@ -242,6 +243,32 @@ export function KprHomePage() {
       window.cancelAnimationFrame(raf2);
     };
   }, [isMobileViewport, section001Mode]);
+
+  // On mobile/iOS, defer mounting heavy Arenas scenes (Card1Mobile, MobileGamingParallax, RegMobile)
+  // until the user actually scrolls close to #arenas-section to prevent iOS Safari Jetsam OOM at boot.
+  useEffect(() => {
+    if (!isMobileViewport) {
+      setArenasMounted(true);
+      return;
+    }
+    if (arenasMounted) return;
+    const target = document.getElementById('arenas-section');
+    if (!target || typeof IntersectionObserver === 'undefined') {
+      setArenasMounted(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          setArenasMounted(true);
+        }
+      },
+      { rootMargin: '600px 0px' }
+    );
+    io.observe(target);
+    return () => io.disconnect();
+  }, [isMobileViewport, arenasMounted]);
 
   return (
     <>
@@ -904,7 +931,7 @@ export function KprHomePage() {
                             <div className="c1m-tv-rig">
                               <div className="c1m-crt-screen-container">
                                 <img
-                                  loading="eager"
+                                  loading="lazy"
                                   decoding="async"
                                   src="./images/remote/colombo.webp"
                                   alt="Graphic & Motion Arena Preview"
@@ -913,14 +940,14 @@ export function KprHomePage() {
                                 />
                               </div>
                               <img
-                                loading="eager"
+                                loading="lazy"
                                 decoding="async"
                                 src="./images/remote/crossM.webp"
                                 alt=""
                                 className="c1m-full-layer c1m-bg-layer"
                               />
                               <img
-                                loading="eager"
+                                loading="lazy"
                                 decoding="async"
                                 src="./images/remote/redM.webp"
                                 alt=""
@@ -986,7 +1013,7 @@ export function KprHomePage() {
               style={{ '--c1-crt': 0, '--c1-glow': 0, '--c1-spores': 0 } as CSSProperties}
             >
               <div id="media-1-parallax" className="relative w-full h-full flex items-center justify-center">
-                {isMobileViewport ? <Card1Mobile /> : <Card1Desktop />}
+                {isMobileViewport ? (arenasMounted ? <Card1Mobile /> : null) : <Card1Desktop />}
               </div>
               <div id="tint-1" className="arena-green-yellow-tint absolute inset-0 mix-blend-screen opacity-0 pointer-events-none z-20" />
               <div
@@ -1028,7 +1055,7 @@ export function KprHomePage() {
                 id="media-2-parallax"
                 className="relative w-full h-full flex items-center justify-center"
               >
-                {isMobileViewport ? <MobileGamingParallax /> : <Card2Desktop />}
+                {isMobileViewport ? (arenasMounted ? <MobileGamingParallax /> : null) : <Card2Desktop />}
               </div>
               <div id="tint-2" className="arena-green-yellow-tint absolute inset-0 mix-blend-screen opacity-0 pointer-events-none z-20" />
             </div>
@@ -1115,7 +1142,7 @@ export function KprHomePage() {
               className="absolute inset-0 w-full h-full bg-[#eef1f5] text-[#10141c] opacity-0 pointer-events-none z-20 overflow-hidden"
             >
               {registerLayoutMode === 'mobile' ? (
-                <RegMobile onRegisterClick={() => handleNavigatePage('registrations')} />
+                arenasMounted ? <RegMobile onRegisterClick={() => handleNavigatePage('registrations')} /> : null
               ) : (
                 <RegDesktop
                   isTabletLandscape={registerLayoutMode === 'tablet-landscape'}

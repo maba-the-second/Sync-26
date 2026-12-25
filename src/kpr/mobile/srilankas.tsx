@@ -1,19 +1,5 @@
-import { Component, useLayoutEffect, useRef, type ReactNode, type SyntheticEvent } from 'react';
+import { useLayoutEffect, useRef, type SyntheticEvent } from 'react';
 import { fallbackUrl, MEDIA_REGISTRY, mediaUrl } from '../assetsManifest.ts';
-import MetallicPaint from '../components/MetallicPaint.tsx';
-
-class MetallicPaintBoundary extends Component<
-  { fallback: ReactNode; children: ReactNode },
-  { hasError: boolean }
-> {
-  state = { hasError: false };
-  static getDerivedStateFromError() {
-    return { hasError: true };
-  }
-  render() {
-    return this.state.hasError ? this.props.fallback : this.props.children;
-  }
-}
 
 type MediaKey = keyof typeof MEDIA_REGISTRY;
 
@@ -205,37 +191,15 @@ export function MobileSriLankasExperience({ deferredReady = false }: MobileSriLa
                     aria-hidden="true"
                   />
                   <div className="mobile-gyro-crest-emblem relative z-10 w-full h-full p-2.5 flex items-center justify-center">
-                    <MetallicPaintBoundary
-                      fallback={
-                        <img
-                          src={mediaUrl('college-outline')}
-                          onError={handleMediaFallback('college-outline')}
-                          alt="Dharmaraja College ICT Society"
-                          draggable={false}
-                          className="mobile-emblem-fallback-green w-[72%] h-[72%] object-contain"
-                        />
-                      }
-                    >
-                      <MetallicPaint
-                        imageSrc={mediaUrl('college-outline')}
-                        fallbackSrc={fallbackUrl('college-outline')}
-                        alt="Dharmaraja College ICT Society"
-                        color="#16c97a"
-                        darkColor="#047857"
-                        highlightColor="#66ffaa"
-                        density={2.2}
-                        softness={0.12}
-                        dispersion={0.2}
-                        distortion={0.07}
-                        edgeBend={0.73}
-                        angle={70}
-                        scale={0.76}
-                        speed={1}
-                        rotation={0}
-                        mouseTilt={1.4}
-                        intro
-                      />
-                    </MetallicPaintBoundary>
+                    <img
+                      src={mediaUrl('college-outline')}
+                      onError={handleMediaFallback('college-outline')}
+                      alt="Dharmaraja College ICT Society"
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                      className="mobile-emblem-fallback-green w-[72%] h-[72%] object-contain"
+                    />
                   </div>
                 </div>
               </div>
