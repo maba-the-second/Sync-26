@@ -2231,14 +2231,14 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
         x: () => (dock = getDock()).x,
         y: () => dock!.y,
         scale: () => dock!.scale,
-        ease: 'power2.inOut',
-        duration: rem * 0.62,
+        force3D: true,
+        ease: 'power3.inOut',
+        duration: rem * 0.72,
       },
       t4
     );
 
-    // Apply the 11-vertex chamfered clipPath only during the compact final stretch of docking
-    // to avoid re-rasterizing a fullscreen polygon mask on every video frame.
+    // Apply the 11-vertex chamfered clipPath smoothly as the video settles into its docked frame
     tl.fromTo(
       morphFrame,
       {
@@ -2246,10 +2246,10 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
       },
       {
         clipPath: () => (dock || getDock()).clipPath,
-        ease: 'power2.out',
-        duration: rem * 0.24,
+        ease: 'power2.inOut',
+        duration: rem * 0.34,
       },
-      t4 + rem * 0.38
+      t4 + rem * 0.34
     );
 
     tl.to(revealLayer, { opacity: 1, duration: rem * 0.46, ease: 'power2.out' }, t4 + rem * 0.16);
@@ -2361,6 +2361,7 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
     let rafId = 0;
     let smoothedY = window.scrollY;
     const startTs = performance.now();
+    let prevTs = startTs;
 
     try {
       heroVideo.playbackRate = 1.0;
@@ -2399,6 +2400,8 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
       if (cancelled || destroyed) return;
 
       const elapsedSec = (now - startTs) / 1000;
+      const frameDt = Math.min(0.05, Math.max(0.004, (now - prevTs) / 1000));
+      prevTs = now;
       let vidT: number;
 
       if (nativePlaying && !heroVideo.paused && !heroVideo.ended) {
@@ -2418,9 +2421,10 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
       const rawP = clamp(vidT / maxVidTime, startP, 1);
       const targetY = heroStartY + rawP * heroTravel;
 
-      // Gentle frame-smoothed tracking so DOM transforms glide silkily with the native video frames
-      smoothedY += (targetY - smoothedY) * 0.22;
-      if (Math.abs(targetY - smoothedY) < 0.6 || rawP >= 0.996) {
+      // Frame-rate-independent exponential smoothing so the video shrink & DOM transforms glide silkily at 60/120/144Hz
+      const smoothAlpha = 1 - Math.exp(-frameDt * 11.5);
+      smoothedY += (targetY - smoothedY) * smoothAlpha;
+      if (Math.abs(targetY - smoothedY) < 0.5 || rawP >= 0.996) {
         smoothedY = targetY;
       }
 
@@ -2461,6 +2465,91 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
     rafId = window.requestAnimationFrame(step);
   }
 
+  function startNativeVideoReverse() {
+    abortHeroSettle();
+
+    const heroStartY = heroTrack.offsetTop;
+    const heroTravel = Math.max(1, heroTrack.offsetHeight - window.innerHeight);
+    const startY = Math.min(window.scrollY, heroStartY + heroTravel);
+    const startP = clamp((startY - heroStartY) / heroTravel, 0, 1);
+    if (startP <= 0.004) return;
+
+    const d = isFinite(heroVideo.duration) && heroVideo.duration > 4 ? heroVideo.duration : 8;
+    const maxVidTime = Math.max(0.5, d - 0.05);
+
+    heroAutoSettling = true;
+    allowNativeVideoPlay = false;
+    allowForwardScrubPlay = false;
+    try {
+      heroVideo.pause();
+    } catch {}
+    lenis?.stop();
+
+    let cancelled = false;
+    let rafId = 0;
+    const startTs = performance.now();
+    let lastRevSeekMs = 0;
+    // Smooth, proportional duration back to the initial fullscreen state (0.85s .. 1.65s)
+    const durationMs = clamp(startP * 1550, 750, 1650);
+
+    const applyScrollY = (y: number) => {
+      if (lenis) {
+        lenis.scrollTo(y, { immediate: true, force: true });
+      } else {
+        window.scrollTo(0, y);
+      }
+    };
+
+    const stepReverse = (now: number) => {
+      if (cancelled || destroyed) return;
+
+      const rawT = clamp((now - startTs) / durationMs, 0, 1);
+      // Smooth cubic ease-in-out for weightless reverse expansion back to initial state
+      const eased = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+      const curP = startP * (1 - eased);
+      const nextY = heroStartY + curP * heroTravel;
+
+      applyScrollY(nextY);
+      lastHeroScrollY = nextY;
+
+      const targetVidT = Math.max(0.01, curP * maxVidTime);
+      videoTarget = targetVidT;
+      videoCurrent = targetVidT;
+      const seekMinGap = profile.isMobile ? 65 : 42;
+      if (!heroVideo.seeking && now - lastRevSeekMs >= seekMinGap && Math.abs(heroVideo.currentTime - targetVidT) > 0.03) {
+        lastRevSeekMs = now;
+        try {
+          heroVideo.currentTime = targetVidT;
+        } catch {}
+      }
+
+      if (rawT >= 1 || nextY <= heroStartY + 0.5) {
+        applyScrollY(heroStartY);
+        lastHeroScrollY = heroStartY;
+        videoTarget = 0.01;
+        videoCurrent = 0.01;
+        try {
+          heroVideo.pause();
+          heroVideo.currentTime = 0.01;
+        } catch {}
+        cancelHeroSettle = null;
+        unlockHeroAutoScroll();
+        syncHudVisibility();
+        return;
+      }
+
+      rafId = window.requestAnimationFrame(stepReverse);
+    };
+
+    cancelHeroSettle = () => {
+      cancelled = true;
+      if (rafId) window.cancelAnimationFrame(rafId);
+      unlockHeroAutoScroll();
+    };
+
+    rafId = window.requestAnimationFrame(stepReverse);
+  }
+
   function scheduleHeroAutoSettle(delayMs: number) {
     if (heroSettleTimer) {
       window.clearTimeout(heroSettleTimer);
@@ -2478,10 +2567,12 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
       if (currentY <= heroStartY + 10 || currentY >= heroEndY - 6) return;
 
       const liveP = clamp((currentY - heroStartY) / heroTravel, 0, 1);
-      // When scrolling downward and letting go, smoothly play at actual video FPS to Section 001.
-      // When scrolling upward (coming back from Section 001 through 4s -> 0s), never fight the user.
+      // Scrolling down -> play native video forward into Section 001
+      // Scrolling up -> automatically glide all the way back to the initial fullscreen Hero state
       if (liveP > 0.04 && liveP < 0.992 && lastHeroScrollDir >= 0) {
         startNativeVideoIntro();
+      } else if (liveP > 0.01 && liveP < 0.995 && lastHeroScrollDir < 0) {
+        startNativeVideoReverse();
       }
     }, delayMs);
   }
@@ -2510,9 +2601,23 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
     window,
     'wheel',
     (e: Event) => {
+      const we = e as WheelEvent;
       if (heroAutoSettling) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
+        we.preventDefault();
+        we.stopImmediatePropagation();
+        return;
+      }
+      if (introScrollLocked || document.body.classList.contains('preloading')) return;
+      // Single scroll up inside Hero / Section 001 dock -> automatically glide all the way back to initial Hero state
+      if (we.deltaY < -4) {
+        const heroStartY = heroTrack.offsetTop;
+        const heroEndY = heroStartY + Math.max(1, heroTrack.offsetHeight - window.innerHeight);
+        const y = window.scrollY;
+        if (y > heroStartY + 8 && y <= heroEndY + 28) {
+          we.preventDefault();
+          we.stopImmediatePropagation();
+          startNativeVideoReverse();
+        }
       }
     },
     { capture: true, passive: false }
