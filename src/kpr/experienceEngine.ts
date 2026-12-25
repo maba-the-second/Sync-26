@@ -4639,18 +4639,25 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
         cosmicVignette.style.opacity = isMobPortraitCosmic ? '1' : sstep(0.58, 0.84, cosmicEntryP).toFixed(3);
       }
 
-      layers.forEach((l) => {
-        const d = l.depth;
-        const parallaxLagX = (1 - d) * camX * (isMobCosmic ? 42 : 48);
-        const parallaxLagY = (1 - d) * camY * (isMobCosmic ? 28 : 30);
-        const gx = light.x - l.x - parallaxLagX - l.glowHalf;
-        const gy = light.y - l.y - parallaxLagY - l.glowHalf;
-        l.glow.style.opacity = (light.intensity * (0.45 + d * 0.55) * ringsIn).toFixed(3);
-        l.glow.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0) scale(${(0.92 + light.intensity * 0.14).toFixed(3)})`;
-      });
-
-      haze.style.opacity = (light.intensity * 0.85 * ringsIn).toFixed(3);
-      haze.style.transform = `translate3d(${(light.x - vw * 0.5).toFixed(1)}px, ${(light.y - vh * 0.5).toFixed(1)}px, 0)`;
+      const glowActive = light.intensity > 0.008 && ringsIn > 0.01;
+      if (glowActive) {
+        layers.forEach((l) => {
+          const d = l.depth;
+          const parallaxLagX = (1 - d) * camX * (isMobCosmic ? 42 : 48);
+          const parallaxLagY = (1 - d) * camY * (isMobCosmic ? 28 : 30);
+          const gx = light.x - l.x - parallaxLagX - l.glowHalf;
+          const gy = light.y - l.y - parallaxLagY - l.glowHalf;
+          l.glow.style.opacity = (light.intensity * (0.45 + d * 0.55) * ringsIn).toFixed(3);
+          l.glow.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0) scale(${(0.92 + light.intensity * 0.14).toFixed(3)})`;
+        });
+        haze.style.opacity = (light.intensity * 0.85 * ringsIn).toFixed(3);
+        haze.style.transform = `translate3d(${(light.x - vw * 0.5).toFixed(1)}px, ${(light.y - vh * 0.5).toFixed(1)}px, 0)`;
+      } else if (haze.style.opacity !== '0') {
+        layers.forEach((l) => {
+          l.glow.style.opacity = '0';
+        });
+        haze.style.opacity = '0';
+      }
 
       const ringLag = 1 - Math.exp(-dt * 5.5);
       ringOff.x += (offX - ringOff.x) * ringLag;
@@ -4668,8 +4675,9 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
       if (sharedRingRenderer && ringsIn > 0.01) {
         const isLowEndRing =
           profile.perfTier !== 'high' || document.documentElement.classList.contains('low-end-device');
-        // On low-end GPUs, throttle ring shader renders to ~30fps and skip the synchronous WebGL->2D drawImage readback stall
-        if (!isLowEndRing || Math.floor(time * 30) !== Math.floor((time - dt) * 30)) {
+        const ringFps = isLowEndRing ? 30 : 45;
+        // Single-pass full 360deg WebGL ring render across all tiers (eliminates synchronous backCtx.drawImage GPU readback stall)
+        if (Math.floor(time * ringFps) !== Math.floor((time - dt) * ringFps)) {
           try {
             sharedRingGroups.forEach((g) => {
               const c = g.userData.cfg as (typeof RINGS)[number];
@@ -4679,31 +4687,9 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
               const mat = g.userData.mat as THREE.ShaderMaterial;
               mat.uniforms.uTime.value = time;
               mat.uniforms.uKick.value = phys.kick;
+              mat.uniforms.uSide.value = 0;
             });
-
-            if (isLowEndRing) {
-              // Single-pass full 360deg render on low-end GPUs (eliminates synchronous WebGL->2D drawImage GPU readback stall)
-              sharedRingGroups.forEach((g) => {
-                (g.userData.mat as THREE.ShaderMaterial).uniforms.uSide.value = 0;
-              });
-              sharedRingRenderer.render(sharedRingScene, camera);
-            } else {
-              if (backCtx) {
-                // Pass 1: Back hemisphere (behind crystal) -> high-end GPUs only
-                sharedRingGroups.forEach((g) => {
-                  (g.userData.mat as THREE.ShaderMaterial).uniforms.uSide.value = -1;
-                });
-                sharedRingRenderer.render(sharedRingScene, camera);
-                backCtx.clearRect(0, 0, backCanvas.width, backCanvas.height);
-                backCtx.drawImage(frontCanvas, 0, 0, backCanvas.width, backCanvas.height);
-              }
-
-              // Pass 2: Front hemisphere (in front of crystal) -> render directly on frontCanvas
-              sharedRingGroups.forEach((g) => {
-                (g.userData.mat as THREE.ShaderMaterial).uniforms.uSide.value = 1;
-              });
-              sharedRingRenderer.render(sharedRingScene, camera);
-            }
+            sharedRingRenderer.render(sharedRingScene, camera);
           } catch {
             // Ignore transient WebGL context errors so GSAP ticker keeps running
           }
@@ -6158,8 +6144,8 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
         }
       }
 
-      // Pre-promote back-face GPU layer while front face is rotating so mobile never stalls at the 90deg midpoint
-      const prewarmBack = profile.isMobile && flipEngaged && angle > 10 && angle < 90;
+      // Pre-promote back-face GPU layer while front face is rotating so BOTH desktop and mobile never stall at the 90deg midpoint
+      const prewarmBack = flipEngaged && angle > 5 && angle < 90;
       if (backVisible) {
         const backAngle = angle - 180; // -90deg -> 0deg (exact world-plane continuation of front card)
         portalMaskContainer.style.transform = `translate3d(0, 0, 0px) rotateZ(${tiltZ.toFixed(2)}deg) rotateX(${tiltX.toFixed(2)}deg) rotateY(${backAngle.toFixed(2)}deg) scale(${flipScale.toFixed(4)})`;
@@ -6198,13 +6184,13 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
 
       if (hudVignette) hudVignette.style.opacity = (smoothstep(0.0, 0.2, effectivePortalP) * (1 - whiteWash)).toFixed(3);
 
-      // Stage 3 & Stage 4 rolling-horizon prefetch milestones
-      if (effectivePortalP > 0.25 || p > 0.01) {
-        // User reached Card 1 -> quietly download & GPU-decode Card 3 + secret channel
+      // Stage 3 & Stage 4 rolling-horizon prefetch milestones (wait until 180deg flip finishes so decoding never stutters mid-flip)
+      if (p > 0.06) {
+        // User settled on Card 1 -> quietly download & GPU-decode Card 3 + secret channel
         loadingEngine.advanceTo('card-1');
       }
-      if (p > 0.22) {
-        // User entering Card 2 -> ensure Finale & Footer textures are ready
+      if (p > 0.40) {
+        // User settled on Card 2 -> quietly ensure Finale & Footer textures are ready
         loadingEngine.advanceTo('card-2');
       }
 
@@ -6270,20 +6256,16 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
           }
         }
 
-        // Stage 2: Secondary tagline (when present) — pure GPU glide (zero letterSpacing layout thrash)
+        // Stage 2: Secondary tagline (when present) — pure GPU glide (zero letterSpacing layout thrash or blur repaint)
         if (rig.sub) {
           const sRaw = clamp((enterP - 0.16) / 0.68, 0, 1);
           const sEase = easeOutExpo(sRaw);
           const sY = (1 - sEase) * 18;
           rig.sub.style.opacity = sEase.toFixed(3);
           rig.sub.style.transform = `translate3d(0, ${sY.toFixed(1)}px, 0)`;
-          if (!profile.isMobile) {
-            const sBlur = (1 - sEase) * 4.5;
-            rig.sub.style.filter = sEase < 0.992 ? `blur(${sBlur.toFixed(2)}px)` : '';
-          }
         }
 
-        // Stage 3: Register Now glass pill — delayed bloom & buoyant lock-in
+        // Stage 3: Register Now glass pill — delayed bloom & buoyant lock-in (pure transform + opacity)
         if (rig.btn) {
           const bRaw = clamp((enterP - 0.28) / 0.72, 0, 1);
           const bEase = easeOutExpo(bRaw);
@@ -6291,10 +6273,6 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
           const bScale = lerp(0.92, 1, bEase);
           rig.btn.style.opacity = bEase.toFixed(3);
           rig.btn.style.transform = `translate3d(0, ${bY.toFixed(1)}px, 0) scale(${bScale.toFixed(4)})`;
-          if (!profile.isMobile) {
-            const bBlur = (1 - bEase) * 4.5;
-            rig.btn.style.filter = bEase < 0.992 ? `blur(${bBlur.toFixed(2)}px)` : '';
-          }
         }
       };
 

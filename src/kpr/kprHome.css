@@ -477,18 +477,9 @@ body.ict-hover-active #tablet-srilankas-stage .tablet-srilankas-headline {
   height: 100%;
   user-select: none;
   -webkit-user-drag: none;
-  filter: brightness(var(--b, 0.92)) contrast(var(--ct, 1.02)) saturate(var(--sat, 1));
 }
 .cosmic-stage .cinematic-green {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  mix-blend-mode: screen;
-  opacity: var(--ga, 0.25);
-  will-change: opacity;
-  background:
-    radial-gradient(ellipse 68% 54% at 50% 42%, rgba(36, 235, 150, 0.34) 0%, rgba(14, 155, 95, 0.14) 48%, transparent 78%),
-    linear-gradient(155deg, rgba(65, 255, 175, 0.22) 0%, transparent 44%, rgba(3, 18, 12, 0.55) 100%);
+  display: none;
 }
 .cosmic-stage .glow {
   position: absolute;

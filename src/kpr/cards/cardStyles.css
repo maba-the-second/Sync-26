@@ -820,7 +820,6 @@
   background-size: 210% 150%;
   -webkit-mask-image: linear-gradient(to bottom, transparent 22%, rgba(0, 0, 0, 0.7) 48%, #000 76%, #000 100%);
   mask-image: linear-gradient(to bottom, transparent 22%, rgba(0, 0, 0, 0.7) 48%, #000 76%, #000 100%);
-  filter: blur(26px);
   animation: c2dGreenSmokeDrift 7s ease-in-out infinite alternate;
 }
 
@@ -887,7 +886,6 @@
   background-size: 160% 120%;
   -webkit-mask-image: linear-gradient(to bottom, transparent 42%, rgba(0, 0, 0, 0.55) 62%, #000 84%, #000 100%);
   mask-image: linear-gradient(to bottom, transparent 42%, rgba(0, 0, 0, 0.55) 62%, #000 84%, #000 100%);
-  filter: blur(22px);
   animation: c2dSmokeDrift 9s ease-in-out infinite alternate;
 }
 
@@ -901,10 +899,6 @@
   z-index: 20;
   --rim-x: -4px;
   --rim-y: -2px;
-  filter:
-    drop-shadow(var(--rim-x) var(--rim-y) 2px rgba(130, 255, 175, 0.05))
-    drop-shadow(calc(var(--rim-x) * 2) calc(var(--rim-y) * 2) 6px rgba(90, 235, 150, 0.05))
-    drop-shadow(calc(var(--rim-x) * -2) calc(var(--rim-y) * -2) 12px rgba(0, 0, 0, 0.45));
 }
 
 .c2d-layer-1 {
