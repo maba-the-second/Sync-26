@@ -137,14 +137,33 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
   function loadDeferredSectionsInBackground() {
     if (deferredSectionsLoaded) return;
     deferredSectionsLoaded = true;
-    loadingEngine.advanceTo('hero-video');
+    // Load Section 001's 2 immediate layers first so the Hero -> Section 001 morph is instant
     (['layer-bottom', 'layer-top'] as const).forEach((id) => {
       const img = $<HTMLImageElement>(id);
       if (img && img.dataset.src && !img.src) {
         img.src = img.dataset.src;
       }
     });
-    deferredCallbacks.forEach((fn) => fn());
+    // Pace heavy 6-layer Cosmic PNG decoding in idle slices so it never stalls Hero video playback/scrubbing
+    const runDeferredQueue = () => {
+      if (destroyed) return;
+      loadingEngine.advanceTo('hero-video');
+      deferredCallbacks.forEach((fn, idx) => {
+        safeTimeout(() => {
+          if (!destroyed) fn();
+        }, idx * 180);
+      });
+    };
+    safeTimeout(() => {
+      if (destroyed) return;
+      const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number })
+        .requestIdleCallback;
+      if (typeof ric === 'function') {
+        ric(runDeferredQueue, { timeout: 2000 });
+      } else {
+        runDeferredQueue();
+      }
+    }, 900);
   }
 
   let compileCosmicShadersHook: (() => void) | null = null;
@@ -561,8 +580,8 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
 
     const render = (now: number) => {
       if (disposed || destroyed) return;
-      // Cap the 5-pass ASCII pipeline: 30fps on mobile, 40fps on non-high desktops, skip entirely when tab hidden
-      const minFrameMs = profile.isMobile ? 33 : profile.perfTier === 'high' ? 0 : 25;
+      // Cap the 5-pass ASCII pipeline to ~30fps across all tiers and skip when tab is hidden
+      const minFrameMs = 33;
       if (document.hidden || (minFrameMs && now - last < minFrameMs)) {
         raf = requestAnimationFrame(render);
         return;
@@ -1665,10 +1684,10 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
     const ahead = videoTarget - heroVideo.currentTime;
 
     // Fast path for forward scrolling: modulate native playbackRate so the GPU decodes sequentially
-    // at 60fps instead of forcing expensive H.264 keyframe seeks every 16ms.
-    if (ahead > 0.035 && ahead < 0.85 && !heroVideo.seeking && !heroVideo.ended) {
+    // at 60fps instead of forcing expensive H.264 keyframe seeks (keep ceiling wide at 3.5s for fast flicks).
+    if (ahead > 0.035 && ahead < 3.5 && !heroVideo.seeking && !heroVideo.ended) {
       allowForwardScrubPlay = true;
-      const rate = clamp(ahead * 4.2, 0.75, 2.8);
+      const rate = clamp(ahead * 3.8, 0.75, 4.0);
       if (Math.abs(heroVideo.playbackRate - rate) > 0.08) {
         try {
           heroVideo.playbackRate = rate;
@@ -1686,8 +1705,8 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
       return;
     }
 
-    // Stop forward playback cleanly once caught up or reversing
-    if (allowForwardScrubPlay && (ahead <= 0.02 || ahead >= 0.85)) {
+    // Stop forward playback cleanly once caught up or jumping far ahead
+    if (allowForwardScrubPlay && (ahead <= 0.02 || ahead >= 3.5)) {
       stopForwardScrubPlay();
     }
 
@@ -2937,6 +2956,17 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
   const cachedArenasEl = $('arenas-section');
   const cachedCosmicCardSheen = $('cosmic-card-sheen');
 
+  let cachedCosmicEntryTop = cachedCosmicSectionEl ? cachedCosmicSectionEl.offsetTop : 0;
+  let cachedArenasEntryTop = cachedArenasEl ? cachedArenasEl.offsetTop : 0;
+  const syncCosmicEntryOffsets = () => {
+    if (cachedCosmicSectionEl) cachedCosmicEntryTop = cachedCosmicSectionEl.offsetTop;
+    if (cachedArenasEl) cachedArenasEntryTop = cachedArenasEl.offsetTop;
+  };
+  syncCosmicEntryOffsets();
+  listen(window, 'resize', syncCosmicEntryOffsets, { passive: true });
+  ScrollTrigger.addEventListener('refresh', syncCosmicEntryOffsets);
+  cleanups.push(() => ScrollTrigger.removeEventListener('refresh', syncCosmicEntryOffsets));
+
   ScrollTrigger.create({
     trigger: '#cosmic-section',
     start: 'top bottom',
@@ -2944,10 +2974,11 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
     scrub: true,
     onUpdate: () => {
       if (!cachedCosmicSectionEl || !cachedArenasEl) return;
-      const rect = cachedCosmicSectionEl.getBoundingClientRect();
+      const sy = window.scrollY;
+      const rectTop = cachedCosmicEntryTop - sy;
       const isMobPortrait = isMobilePortraitViewport();
       const entrySpan = isMobPortrait ? window.innerHeight : window.innerHeight * 1.25;
-      const entry = clamp((window.innerHeight - rect.top) / Math.max(1, entrySpan), 0, 1);
+      const entry = clamp((window.innerHeight - rectTop) / Math.max(1, entrySpan), 0, 1);
       cosmicEntryP = entry;
 
       // Pre-decode Card 1 + portal back-face textures early while user approaches/explores Cosmic so first flip has 0ms blackout
@@ -2956,7 +2987,7 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
         warmCard1Textures();
       }
 
-      const arenasRect = cachedArenasEl.getBoundingClientRect();
+      const arenasTop = cachedArenasEntryTop - sy;
       const cosmicCardSheen = cachedCosmicCardSheen;
 
       if (isMobPortrait) {
@@ -2971,7 +3002,7 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
         morphFrame.style.filter = 'none';
         morphFrame.style.opacity = (1 - smoothEntry).toFixed(3);
 
-        if (arenasRect.top > 1 && !portalOwnsCosmicStage) {
+        if (arenasTop > 1 && !portalOwnsCosmicStage) {
           cosmicStageEl.classList.remove('is-card-flipping');
           cosmicStageEl.style.backgroundColor = '#000000';
           cosmicStageEl.style.opacity = smoothEntry.toFixed(3);
@@ -2982,9 +3013,9 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
         }
       } else {
         // Desktop-only: cinematic item-by-item dismantle (forward) & exact reverse assembly (scrolling up)
-        applySection001ExitChoreography(entry, rect.top);
+        applySection001ExitChoreography(entry, rectTop);
 
-        if (arenasRect.top > 1 && !portalOwnsCosmicStage) {
+        if (arenasTop > 1 && !portalOwnsCosmicStage) {
           cosmicStageEl.classList.remove('is-card-flipping');
           const cosmicStageVis = entry > 0.52;
           const bgAlpha = sstep(0.58, 0.84, entry);
@@ -2998,13 +3029,13 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
       }
 
       const entryOverrun = isMobPortrait ? 0 : window.innerHeight * 0.25;
-      const cosmicEndDist = Math.max(1, arenasRect.top - rect.top - 4);
+      const cosmicEndDist = Math.max(1, arenasTop - rectTop - 4);
       const travel = Math.max(1, cosmicEndDist - entryOverrun);
-      cosmicScrollP = clamp((-rect.top - entryOverrun) / travel, 0, 1);
+      cosmicScrollP = clamp((-rectTop - entryOverrun) / travel, 0, 1);
 
       // Release pointer capture slightly before the flip edge so mobile vertical swipes never snag on crystal grab
       const activeThreshold = isMobPortrait ? 0.25 : 0.6;
-      const nowActive = entry > activeThreshold && arenasRect.top > 48 && !portalOwnsCosmicStage;
+      const nowActive = entry > activeThreshold && arenasTop > 48 && !portalOwnsCosmicStage;
       if (nowActive !== cosmicActive) {
         cosmicActive = nowActive;
         cosmicStageEl.classList.toggle('is-active', nowActive);
@@ -3100,13 +3131,15 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
   }
   refreshSection001Refs();
 
-  let frameCx = 0, frameCy = 0, frameW = 1, frameH = 1;
+  let frameCx = 0, frameCy = 0, frameW = 1, frameH = 1, frameViewCx = 0, frameViewCy = 0;
   function cacheFrameCenter() {
     if (!frame) return;
     const sr = stickyStage.getBoundingClientRect();
     const r = frame.getBoundingClientRect();
     frameCx = r.left - sr.left + r.width / 2;
     frameCy = r.top - sr.top + r.height / 2;
+    frameViewCx = r.left + r.width * 0.5;
+    frameViewCy = r.top + r.height * 0.5;
     frameW = r.width;
     frameH = r.height;
   }
@@ -3174,11 +3207,10 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
     } else {
       const effPtr = getEffectivePointer(performance.now());
       if (effPtr.active) {
-        const r = frame.getBoundingClientRect();
-        const cx = r.width > 10 ? r.left + r.width * 0.5 : frameCx;
-        const cy = r.height > 10 ? r.top + r.height * 0.5 : frameCy;
-        const halfW = (r.width > 10 ? r.width : frameW) * 0.5;
-        const halfH = (r.height > 10 ? r.height : frameH) * 0.5;
+        const cx = frameViewCx > 0 ? frameViewCx : frameCx;
+        const cy = frameViewCy > 0 ? frameViewCy : frameCy;
+        const halfW = frameW * 0.5;
+        const halfH = frameH * 0.5;
         const isDesktopOnly = !profile.isMobile && window.innerWidth >= 1024;
         if (isDesktopOnly) {
           const outX = Math.max(0, Math.abs(effPtr.x - cx) - halfW);

@@ -71,31 +71,9 @@ function RetroMiniCompanion({
     let cleanupListeners: (() => void) | null = null;
 
     const initThree = async () => {
-      let THREE = window.THREE;
-      if (!THREE) {
-        await new Promise<void>((resolve, reject) => {
-          const existing = document.querySelector('script[data-threejs-retro]');
-          if (existing) {
-            if (window.THREE) {
-              resolve();
-              return;
-            }
-            existing.addEventListener('load', () => resolve(), { once: true });
-            existing.addEventListener('error', () => reject(new Error('Failed to load Three.js')), { once: true });
-            return;
-          }
-          const script = document.createElement('script');
-          script.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
-          script.async = true;
-          script.setAttribute('data-threejs-retro', 'true');
-          script.onload = () => resolve();
-          script.onerror = () => reject(new Error('Failed to load Three.js'));
-          document.head.appendChild(script);
-        });
-        THREE = window.THREE;
-      }
+      const THREE = await import('three');
 
-      if (disposed || !THREE || !canvasRef.current || !hostRef.current) return;
+      if (disposed || !canvasRef.current || !hostRef.current) return;
 
       const SIZE = 88;
       const scene = new THREE.Scene();
@@ -576,7 +554,7 @@ function RetroMiniCompanion({
       }
     };
 
-    initThree().catch(() => {});
+    initThree().catch(() => { });
 
     return () => {
       disposed = true;
