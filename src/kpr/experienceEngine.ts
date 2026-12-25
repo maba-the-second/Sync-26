@@ -205,9 +205,9 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
       loadDeferredSectionsInBackground();
     });
 
-  // WebGL2 Gradient ASCII Background Shader
+  // WebGL2 Gradient ASCII Background Shader (desktop only — skipped on mobile to avoid 3-FBO WebGL2 OOM crashes at boot)
   const disposeAsciiShader = (function initGradientAscii(): () => void {
-    if (skipPreloader) return () => {};
+    if (skipPreloader || profile.isMobile) return () => {};
     const canvas = $<HTMLCanvasElement>('ascii-bg-canvas');
     const gl = canvas?.getContext('webgl2', {
       alpha: true,
@@ -3693,22 +3693,23 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
     });
     listen(window, 'resize', resize, { passive: true });
 
-    // Single shared THREE.WebGLRenderer on frontCanvas + 2D blit to backCanvas (cuts 2 WebGL contexts -> 1 while preserving exact crystal z-sandwiching)
+    // Single shared THREE.WebGLRenderer on frontCanvas (single-pass full 360deg ring; zero backCanvas 2D allocation)
     let sharedRingRenderer: THREE.WebGLRenderer | null = null;
     try {
       sharedRingRenderer = new THREE.WebGLRenderer({
         canvas: frontCanvas,
         alpha: true,
         antialias: false,
-        preserveDrawingBuffer: true,
-        powerPreference: 'high-performance',
+        preserveDrawingBuffer: false,
+        powerPreference: profile.isMobile ? 'low-power' : 'high-performance',
       });
-      sharedRingRenderer.setPixelRatio(Math.min(profile.maxDpr, 1.5));
+      sharedRingRenderer.setPixelRatio(Math.min(profile.maxDpr, 1.25));
       sharedRingRenderer.setClearColor(0x000000, 0);
     } catch {
       sharedRingRenderer = null;
     }
-    const backCtx = backCanvas.getContext('2d');
+    backCanvas.width = 0;
+    backCanvas.height = 0;
     const sharedRingScene = new THREE.Scene();
     const sharedRingGroups: THREE.Group[] = [];
 
@@ -3834,9 +3835,6 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
       camera.updateProjectionMatrix();
       if (sharedRingRenderer) {
         sharedRingRenderer.setSize(vw, vh, false);
-        const dpr = sharedRingRenderer.getPixelRatio();
-        backCanvas.width = Math.max(1, Math.round(vw * dpr));
-        backCanvas.height = Math.max(1, Math.round(vh * dpr));
       }
     }
 

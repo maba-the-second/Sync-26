@@ -744,6 +744,11 @@ export function createLoadingEngine(): LoadingEngineController {
     if (!imgEl || destroyed) return;
     resolvedMap[spec.id] = finalUrl;
 
+    // On mobile, skip eager background image decoding & RAM pinning so iOS Safari Jetsam / Android Chrome OOM never kills the tab
+    if (isMobileViewport()) {
+      return;
+    }
+
     // Wait for a quiet frame before uploading/decoding into GPU memory
     await waitForSmoothFrameWindow();
     if (destroyed) return;
@@ -847,10 +852,11 @@ export function createLoadingEngine(): LoadingEngineController {
         const idx = nextIdx++;
         if (idx >= bootSpecs.length) break;
         const spec = bootSpecs[idx];
-        // Safari/iOS WebKit AVFoundation requires HTTP byte-range (206) support for MP4 scrubbing
-        // and stalls or blanks out on blob: video URLs, so pass the direct HTTPS URL on Safari.
-        if (spec.kind === 'video' && isSafariWebKit()) {
+        // On mobile (iOS & Android) or Safari/WebKit, skip RAM-backed blob: URLs for video & images
+        // so the browser uses native HTTP caching without duplicating media in JS RAM (prevents mobile OOM tab crashes).
+        if ((spec.kind === 'video' && (isSafariWebKit() || isMobileViewport())) || isMobileViewport()) {
           ratios[idx] = 1;
+          if (spec.kind === 'image') coreLogosLoaded++;
           resolvedMap[spec.id] = spec.primaryUrl;
           results[idx] = { id: spec.id, url: spec.primaryUrl, fromCache: false };
           reportProgress();
