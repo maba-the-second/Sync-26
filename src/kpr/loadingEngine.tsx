@@ -499,6 +499,17 @@ export function createLoadingEngine(): LoadingEngineController {
   const isMobileViewport = () =>
     typeof window !== 'undefined' ? isMobilePortraitViewport() : false;
 
+  const isMobileOrIOS = () => {
+    if (typeof window === 'undefined') return false;
+    if (isMobilePortraitViewport()) return true;
+    const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+    const isIOS =
+      /iPhone|iPad|iPod/i.test(ua) ||
+      (typeof navigator !== 'undefined' && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isIOS) return true;
+    return window.innerWidth < 1024 && 'ontouchstart' in window;
+  };
+
   const navConn =
     typeof navigator !== 'undefined'
       ? (navigator as Navigator & { connection?: NetworkInfoLike }).connection
@@ -789,6 +800,16 @@ export function createLoadingEngine(): LoadingEngineController {
   function enqueueStageAssets(stage: LoadingStage) {
     if (completedStages.has(stage)) return;
     completedStages.add(stage);
+
+    // On mobile/iOS, skip background pre-fetching & GIF ArrayBuffer buffering to prevent
+    // iOS Safari Jetsam / Android Chrome OOM crashes 2-3s after boot; let images load on demand.
+    if (isMobileOrIOS()) {
+      const listeners = stageListeners.get(stage);
+      if (listeners) {
+        listeners.forEach((cb) => cb());
+      }
+      return;
+    }
 
     const isMob = isMobileViewport();
     const specs = STAGED_MEDIA_PLAN[stage] || [];

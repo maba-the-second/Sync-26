@@ -145,15 +145,38 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
       }
     });
     // Pace heavy 6-layer Cosmic PNG decoding in idle slices so it never stalls Hero video playback/scrubbing
+    let deferredQueueRan = false;
     const runDeferredQueue = () => {
-      if (destroyed) return;
+      if (destroyed || deferredQueueRan) return;
+      deferredQueueRan = true;
       loadingEngine.advanceTo('hero-video');
       deferredCallbacks.forEach((fn, idx) => {
         safeTimeout(() => {
           if (!destroyed) fn();
-        }, idx * 180);
+        }, idx * (profile.isMobile ? 220 : 180));
       });
     };
+
+    // On mobile/iOS, defer Cosmic 6-layer bitmap allocation until the user scrolls near Cosmic
+    // so iOS Safari Jetsam doesn't OOM-reload 2-3s after boot on the Hero section.
+    if (profile.isMobile || profile.isIOS) {
+      const cosmicTarget = $('cosmic-section') || $('section-001');
+      if (cosmicTarget && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              io.disconnect();
+              runDeferredQueue();
+            }
+          },
+          { rootMargin: '700px 0px' }
+        );
+        io.observe(cosmicTarget);
+        cleanups.push(() => io.disconnect());
+        return;
+      }
+    }
+
     safeTimeout(() => {
       if (destroyed) return;
       const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number })
@@ -2884,6 +2907,8 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
   function warmCard1Textures() {
     if (card1TexturesWarmed) return;
     card1TexturesWarmed = true;
+    // On mobile/iOS, let the browser decode card images lazily on demand to avoid Jetsam OOM spikes
+    if (profile.isMobile || profile.isIOS) return;
     const imgs = document.querySelectorAll<HTMLImageElement>(
       '#portalBackFace img, #scene-1 img, #scene-2 img, #scene-3 img'
     );
@@ -3703,7 +3728,7 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
         preserveDrawingBuffer: false,
         powerPreference: profile.isMobile ? 'low-power' : 'high-performance',
       });
-      sharedRingRenderer.setPixelRatio(Math.min(profile.maxDpr, 1.25));
+      sharedRingRenderer.setPixelRatio(profile.isIOS ? 0.75 : Math.min(profile.maxDpr, 1.25));
       sharedRingRenderer.setClearColor(0x000000, 0);
     } catch {
       sharedRingRenderer = null;
@@ -4944,7 +4969,7 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
     function resizeRainCanvas() {
       if (!rainCanvas || !rCtx) return;
       const rect = rainCanvas.getBoundingClientRect();
-      const dpr = profile.maxDpr;
+      const dpr = profile.isMobile ? 0.5 : profile.maxDpr;
       rainWidth = rect.width || window.innerWidth;
       rainHeight = rect.height || window.innerHeight;
       rainCanvas.width = Math.round(rainWidth * dpr);
@@ -5072,7 +5097,7 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
 
     function initCodeOverlay3() {
       if (!codeCanvas3 || !ctx3) return;
-      const dpr = profile.maxDpr;
+      const dpr = profile.isMobile ? 0.5 : profile.maxDpr;
       const rect = codeCanvas3.getBoundingClientRect();
       codeWidth3 = rect.width || window.innerWidth;
       codeHeight3 = rect.height || window.innerHeight;
@@ -5245,7 +5270,7 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
 
     function initScene4BinaryCanvas() {
       if (!scene4BinaryCanvas || !s4Ctx) return;
-      const dpr = Math.min(profile.maxDpr, 2);
+      const dpr = profile.isMobile ? 0.5 : Math.min(profile.maxDpr, 2);
       const rect = scene4BinaryCanvas.getBoundingClientRect();
       s4W = rect.width || window.innerWidth;
       s4H = rect.height || window.innerHeight;
@@ -5487,7 +5512,7 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
 
     function resizeArenasBinaryCanvas() {
       if (!arenasBinaryCanvas || !abCtx) return;
-      const dpr = Math.min(profile.maxDpr, 1.5);
+      const dpr = profile.isMobile ? 0.5 : Math.min(profile.maxDpr, 1.5);
       abW = window.innerWidth;
       abH = window.innerHeight;
       arenasBinaryCanvas.width = Math.round(abW * dpr);

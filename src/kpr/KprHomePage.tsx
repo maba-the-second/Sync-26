@@ -1055,46 +1055,50 @@ export function KprHomePage() {
                   onError={handleMediaFallback('arena-3-jpg')}
                   alt="Scene 3 Artwork"
                 />
-                <img
-                  id="glitchSliceA3"
-                  loading="lazy"
-                  decoding="async"
-                  className="art-layer-3 character-glitch-3"
-                  src={mediaUrl('arena-3-jpg')}
-                  onError={handleMediaFallback('arena-3-jpg')}
-                  alt=""
-                  aria-hidden="true"
-                />
-                <img
-                  id="glitchSliceB3"
-                  loading="lazy"
-                  decoding="async"
-                  className="art-layer-3 character-glitch-3"
-                  src={mediaUrl('arena-3-jpg')}
-                  onError={handleMediaFallback('arena-3-jpg')}
-                  alt=""
-                  aria-hidden="true"
-                />
-                <img
-                  id="chromaRed3"
-                  loading="lazy"
-                  decoding="async"
-                  className="art-layer-3 chroma-ghost-3"
-                  src={mediaUrl('arena-3-jpg')}
-                  onError={handleMediaFallback('arena-3-jpg')}
-                  alt=""
-                  aria-hidden="true"
-                />
-                <img
-                  id="chromaCyan3"
-                  loading="lazy"
-                  decoding="async"
-                  className="art-layer-3 chroma-ghost-3"
-                  src={mediaUrl('arena-3-jpg')}
-                  onError={handleMediaFallback('arena-3-jpg')}
-                  alt=""
-                  aria-hidden="true"
-                />
+                {!isMobileViewport && (
+                  <>
+                    <img
+                      id="glitchSliceA3"
+                      loading="lazy"
+                      decoding="async"
+                      className="art-layer-3 character-glitch-3"
+                      src={mediaUrl('arena-3-jpg')}
+                      onError={handleMediaFallback('arena-3-jpg')}
+                      alt=""
+                      aria-hidden="true"
+                    />
+                    <img
+                      id="glitchSliceB3"
+                      loading="lazy"
+                      decoding="async"
+                      className="art-layer-3 character-glitch-3"
+                      src={mediaUrl('arena-3-jpg')}
+                      onError={handleMediaFallback('arena-3-jpg')}
+                      alt=""
+                      aria-hidden="true"
+                    />
+                    <img
+                      id="chromaRed3"
+                      loading="lazy"
+                      decoding="async"
+                      className="art-layer-3 chroma-ghost-3"
+                      src={mediaUrl('arena-3-jpg')}
+                      onError={handleMediaFallback('arena-3-jpg')}
+                      alt=""
+                      aria-hidden="true"
+                    />
+                    <img
+                      id="chromaCyan3"
+                      loading="lazy"
+                      decoding="async"
+                      className="art-layer-3 chroma-ghost-3"
+                      src={mediaUrl('arena-3-jpg')}
+                      onError={handleMediaFallback('arena-3-jpg')}
+                      alt=""
+                      aria-hidden="true"
+                    />
+                  </>
+                )}
                 <canvas
                   id="codeCanvas3"
                   className="absolute inset-0 w-full h-full pointer-events-none"

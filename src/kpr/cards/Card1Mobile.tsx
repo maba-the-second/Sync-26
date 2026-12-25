@@ -858,7 +858,7 @@ export function Card1Mobile() {
           <div ref={screenContainerRef} className="c1m-crt-screen-container">
             <img
               ref={screenFrameRef}
-              loading="eager"
+              loading="lazy"
               decoding="async"
               className="c1m-screen-frame"
               src={CHANNELS[0].url}
@@ -880,7 +880,7 @@ export function Card1Mobile() {
           </div>
 
           <img
-            loading="eager"
+            loading="lazy"
             decoding="async"
             className="c1m-full-layer c1m-bg-layer"
             src={BG_MOBILE_URL}
@@ -894,7 +894,7 @@ export function Card1Mobile() {
 
           <img
             ref={redButtonLayerRef}
-            loading="eager"
+            loading="lazy"
             decoding="async"
             className="c1m-full-layer c1m-red-button-layer"
             src={RED_MOBILE_URL}
