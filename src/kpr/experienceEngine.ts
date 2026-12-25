@@ -2389,11 +2389,11 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
     }
 
     const applyScrollY = (y: number) => {
+      window.scrollTo(0, y);
       if (lenis) {
         lenis.scrollTo(y, { immediate: true, force: true });
-      } else {
-        window.scrollTo(0, y);
       }
+      ScrollTrigger.update();
     };
 
     const step = (now: number) => {
@@ -2470,9 +2470,9 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
 
     const heroStartY = heroTrack.offsetTop;
     const heroTravel = Math.max(1, heroTrack.offsetHeight - window.innerHeight);
-    const startY = Math.min(window.scrollY, heroStartY + heroTravel);
+    const startY = window.scrollY;
+    if (startY <= heroStartY + 4) return;
     const startP = clamp((startY - heroStartY) / heroTravel, 0, 1);
-    if (startP <= 0.004) return;
 
     const d = isFinite(heroVideo.duration) && heroVideo.duration > 4 ? heroVideo.duration : 8;
     const maxVidTime = Math.max(0.5, d - 0.05);
@@ -2490,14 +2490,14 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
     const startTs = performance.now();
     let lastRevSeekMs = 0;
     // Smooth, proportional duration back to the initial fullscreen state (0.85s .. 1.65s)
-    const durationMs = clamp(startP * 1550, 750, 1650);
+    const durationMs = clamp(Math.max(startP, 0.45) * 1550, 750, 1650);
 
     const applyScrollY = (y: number) => {
+      window.scrollTo(0, y);
       if (lenis) {
         lenis.scrollTo(y, { immediate: true, force: true });
-      } else {
-        window.scrollTo(0, y);
       }
+      ScrollTrigger.update();
     };
 
     const stepReverse = (now: number) => {
@@ -2506,8 +2506,8 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
       const rawT = clamp((now - startTs) / durationMs, 0, 1);
       // Smooth cubic ease-in-out for weightless reverse expansion back to initial state
       const eased = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
-      const curP = startP * (1 - eased);
-      const nextY = heroStartY + curP * heroTravel;
+      const nextY = startY + (heroStartY - startY) * eased;
+      const curP = clamp((nextY - heroStartY) / heroTravel, 0, 1);
 
       applyScrollY(nextY);
       lastHeroScrollY = nextY;
@@ -2564,14 +2564,18 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
       const heroTravel = Math.max(1, heroTrack.offsetHeight - window.innerHeight);
       const heroEndY = heroStartY + heroTravel;
       const currentY = window.scrollY;
-      if (currentY <= heroStartY + 10 || currentY >= heroEndY - 6) return;
+      if (currentY <= heroStartY + 10) return;
 
       const liveP = clamp((currentY - heroStartY) / heroTravel, 0, 1);
       // Scrolling down -> play native video forward into Section 001
       // Scrolling up -> automatically glide all the way back to the initial fullscreen Hero state
-      if (liveP > 0.04 && liveP < 0.992 && lastHeroScrollDir >= 0) {
+      if (currentY < heroEndY - 6 && liveP > 0.04 && liveP < 0.992 && lastHeroScrollDir >= 0) {
         startNativeVideoIntro();
-      } else if (liveP > 0.01 && liveP < 0.995 && lastHeroScrollDir < 0) {
+      } else if (
+        lastHeroScrollDir < 0 &&
+        currentY <= heroEndY + window.innerHeight * 0.45 &&
+        !cosmicActive
+      ) {
         startNativeVideoReverse();
       }
     }, delayMs);
@@ -2613,7 +2617,7 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
         const heroStartY = heroTrack.offsetTop;
         const heroEndY = heroStartY + Math.max(1, heroTrack.offsetHeight - window.innerHeight);
         const y = window.scrollY;
-        if (y > heroStartY + 8 && y <= heroEndY + 28) {
+        if (y > heroStartY + 4 && y <= heroEndY + window.innerHeight * 0.45 && !cosmicActive) {
           we.preventDefault();
           we.stopImmediatePropagation();
           startNativeVideoReverse();
