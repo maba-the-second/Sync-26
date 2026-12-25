@@ -50,13 +50,17 @@ interface FluidController {
 }
 
 function createFluid(canvas: HTMLCanvasElement): FluidController | null {
+  const isLightGpu =
+    document.documentElement.classList.contains('low-end-device') ||
+    (typeof navigator !== 'undefined' && (navigator.hardwareConcurrency || 4) <= 6);
+
   const config = {
-    SIM_RESOLUTION: 256,
-    DYE_RESOLUTION: 1024,
+    SIM_RESOLUTION: isLightGpu ? 128 : 192,
+    DYE_RESOLUTION: isLightGpu ? 512 : 768,
     DENSITY_DISSIPATION: 0.9985,
     VELOCITY_DISSIPATION: 0.996,
     PRESSURE: 0.85,
-    PRESSURE_ITERATIONS: 28,
+    PRESSURE_ITERATIONS: isLightGpu ? 16 : 22,
     CURL: 44,
     SPLAT_RADIUS: 0.34,
     EMITTER_INTENSITY: 0.92,
@@ -70,9 +74,9 @@ function createFluid(canvas: HTMLCanvasElement): FluidController | null {
     smokeHigh: [0.129, 0.314, 0.298],
   };
 
-  const MAX_DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const MAX_DPR = isLightGpu ? 1 : Math.min(window.devicePixelRatio || 1, 1.35);
   const MIN_DPR = 0.55;
-  let renderDpr = Math.min(MAX_DPR, 1.5);
+  let renderDpr = isLightGpu ? 0.85 : Math.min(MAX_DPR, 1.15);
 
   const params: WebGLContextAttributes = {
     alpha: true,

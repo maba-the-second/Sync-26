@@ -265,7 +265,7 @@ export function SideRays({
   intro = true,
   lightMode = false,
   opacity = 1,
-  maxDevicePixelRatio = 2,
+  maxDevicePixelRatio = 1.25,
   className = '',
   style,
 }: SideRaysProps) {
@@ -294,7 +294,9 @@ export function SideRays({
     intro,
     light: lightMode,
     opacity: clamp(opacity, 0, 1),
-    maxRatio: clamp(maxDevicePixelRatio, 0.5, 3),
+    maxRatio: document.documentElement.classList.contains('low-end-device')
+      ? 1
+      : clamp(maxDevicePixelRatio, 0.5, 1.5),
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;

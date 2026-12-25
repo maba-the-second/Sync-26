@@ -196,13 +196,16 @@ export class RealisticParticleEngine {
     this.canvas = canvas;
     this.particleCount = particleCount;
 
+    const isLightDevice =
+      document.documentElement.classList.contains('low-end-device') || window.innerWidth <= 1024;
+
     this.renderer = new THREE.WebGLRenderer({
       canvas,
       alpha: true,
-      antialias: true,
-      powerPreference: 'high-performance',
+      antialias: !isLightDevice,
+      powerPreference: isLightDevice ? 'low-power' : 'high-performance',
     });
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = isLightDevice ? 1 : Math.min(window.devicePixelRatio || 1, 1.35);
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.setClearColor(0x000000, 0);
@@ -369,7 +372,9 @@ export class RealisticParticleEngine {
     if (this.disposed) return;
     const width = window.innerWidth;
     const height = Math.max(1, window.innerHeight);
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const isLightDevice =
+      document.documentElement.classList.contains('low-end-device') || width <= 1024;
+    const dpr = isLightDevice ? 1 : Math.min(window.devicePixelRatio || 1, 1.35);
     const aspect = width / height;
 
     this.camera.aspect = aspect;
