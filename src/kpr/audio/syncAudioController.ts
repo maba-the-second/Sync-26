@@ -236,10 +236,14 @@ class SyncAudioController {
   public ensureAudioElement(): HTMLAudioElement {
     if (!this.audioElement) {
       const audio = new Audio();
+      const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+      const isMobileOrIOS =
+        /iPhone|iPad|iPod|Android|Mobile/i.test(ua) ||
+        (typeof navigator !== 'undefined' && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       audio.crossOrigin = 'anonymous';
       audio.src = this.currentTrackIndex === 1 ? LIAH_AUDIO_URL : SYNC_AUDIO_URL;
       audio.loop = this.currentTrackIndex === 1;
-      audio.preload = 'auto';
+      audio.preload = isMobileOrIOS ? 'metadata' : 'auto';
       audio.volume = this.masterVolume;
       audio.muted = this.isMuted;
 

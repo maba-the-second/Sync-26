@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import * as THREE from 'three';
+import type * as ThreeNS from 'three';
 import { fallbackUrl, MEDIA_REGISTRY, mediaUrl } from './assetsManifest.ts';
 import { createLoadingEngine } from './loadingEngine.tsx';
 import { attachFooterTerminal } from './terminalansswers.tsx';
@@ -944,16 +944,22 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
     const syncTilt = $('sync-tilt-plane')!;
     const vignetteEl = $('logo-topup-vignette')!;
 
+    const isLightMobileLogo = profile.isMobile || profile.isIOS;
     const resolvedOutline = preloaderState.resolvedMap[LEFT_OUTLINE_KEY] || fallbackUrl(LEFT_OUTLINE_KEY);
     collegeImg.src = resolvedOutline;
-    collegeMask.style.webkitMaskImage = `url(${resolvedOutline})`;
-    collegeMask.style.maskImage = `url(${resolvedOutline})`;
-    collegeMask.style.webkitMaskSize = 'contain';
-    collegeMask.style.maskSize = 'contain';
-    collegeMask.style.webkitMaskRepeat = 'no-repeat';
-    collegeMask.style.maskRepeat = 'no-repeat';
-    collegeMask.style.webkitMaskPosition = 'center';
-    collegeMask.style.maskPosition = 'center';
+    if (isLightMobileLogo) {
+      collegeMask.style.display = 'none';
+      syncTilt.style.transformStyle = 'flat';
+    } else {
+      collegeMask.style.webkitMaskImage = `url(${resolvedOutline})`;
+      collegeMask.style.maskImage = `url(${resolvedOutline})`;
+      collegeMask.style.webkitMaskSize = 'contain';
+      collegeMask.style.maskSize = 'contain';
+      collegeMask.style.webkitMaskRepeat = 'no-repeat';
+      collegeMask.style.maskRepeat = 'no-repeat';
+      collegeMask.style.webkitMaskPosition = 'center';
+      collegeMask.style.maskPosition = 'center';
+    }
 
     syncTilt.innerHTML = '';
     syncLayerDOM.length = 0;
@@ -961,7 +967,7 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
       const resolvedUrl = preloaderState.resolvedMap[layer.key] || fallbackUrl(layer.key);
       const depthWrap = document.createElement('div');
       depthWrap.style.zIndex = String(layer.zIndex);
-      depthWrap.style.transform = `translate3d(0px, 0px, ${layer.zPlane}px)`;
+      depthWrap.style.transform = isLightMobileLogo ? 'none' : `translate3d(0px, 0px, ${layer.zPlane}px)`;
       depthWrap.className = 'absolute inset-0 flex items-center justify-center pointer-events-none';
 
       const animWrap = document.createElement('div');
@@ -971,13 +977,14 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
       baseImg.src = resolvedUrl;
       baseImg.alt = layer.label;
       baseImg.draggable = false;
+      baseImg.decoding = 'async';
       baseImg.className = 'w-full h-full object-contain transition-all duration-300';
       animWrap.appendChild(baseImg);
 
       let cyanImg: HTMLImageElement | null = null;
       let magImg: HTMLImageElement | null = null;
       let beamWrap: HTMLDivElement | null = null;
-      if (layer.id === 3 || layer.id === 4) {
+      if (!isLightMobileLogo && (layer.id === 3 || layer.id === 4)) {
         cyanImg = document.createElement('img');
         cyanImg.src = resolvedUrl;
         cyanImg.alt = '';
@@ -1004,7 +1011,7 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
         animWrap.append(cyanImg, magImg, beamWrap);
       }
 
-      if (layer.id === 1) {
+      if (!isLightMobileLogo && layer.id === 1) {
         const fluted = document.createElement('div');
         fluted.className = 'hidden absolute inset-0 overflow-hidden mix-blend-screen transition-opacity duration-300 opacity-85';
         fluted.style.webkitMaskImage = `url(${resolvedUrl})`;
@@ -1022,7 +1029,7 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
         layer._fluted = fluted;
       }
 
-      if (layer.id === 2) {
+      if (!isLightMobileLogo && layer.id === 2) {
         const metal = document.createElement('div');
         metal.className = 'hidden absolute inset-0 overflow-hidden mix-blend-color-dodge opacity-90';
         metal.style.webkitMaskImage = `url(${resolvedUrl})`;
@@ -1043,7 +1050,7 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
       let mTop: HTMLImageElement | null = null;
       let mBot: HTMLImageElement | null = null;
       let mScan: HTMLDivElement | null = null;
-      if (layer.id === 1 || layer.id === 2) {
+      if (!isLightMobileLogo && (layer.id === 1 || layer.id === 2)) {
         mTop = document.createElement('img');
         mTop.src = resolvedUrl;
         mTop.alt = '';
@@ -1139,11 +1146,15 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
         heroVideo.currentTime = 0.01;
       } catch {}
       morphFrame.classList.remove('opacity-0');
-      morphFrame.classList.add('video-glitch-reveal');
-      safeTimeout(() => {
-        morphFrame.classList.remove('video-glitch-reveal');
+      if (isLightMobileLogo) {
         morphFrame.style.opacity = '1';
-      }, 1150);
+      } else {
+        morphFrame.classList.add('video-glitch-reveal');
+        safeTimeout(() => {
+          morphFrame.classList.remove('video-glitch-reveal');
+          morphFrame.style.opacity = '1';
+        }, 1150);
+      }
 
       presentsWrap.classList.add('opacity-0');
       collegeCorners.classList.replace('opacity-75', 'opacity-25');
@@ -3719,73 +3730,22 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
     listen(window, 'resize', resize, { passive: true });
 
     // Single shared THREE.WebGLRenderer on frontCanvas (single-pass full 360deg ring; zero backCanvas 2D allocation).
-    // On iOS Safari, skip WebGL ring renderer entirely so the Home page uses 0 WebGL contexts at boot (prevents Jetsam OOM crashes).
-    let sharedRingRenderer: THREE.WebGLRenderer | null = null;
-    if (!profile.isIOS) {
-      try {
-        sharedRingRenderer = new THREE.WebGLRenderer({
-          canvas: frontCanvas,
-          alpha: true,
-          antialias: false,
-          preserveDrawingBuffer: false,
-          powerPreference: profile.isMobile ? 'low-power' : 'high-performance',
-        });
-        sharedRingRenderer.setPixelRatio(Math.min(profile.maxDpr, 1.25));
-        sharedRingRenderer.setClearColor(0x000000, 0);
-      } catch {
-        sharedRingRenderer = null;
-      }
-    } else {
-      frontCanvas.width = 0;
-      frontCanvas.height = 0;
-    }
+    // Dynamically import 'three' ONLY on non-iOS so iPhone never downloads/parses the 1 MB three-vendor bundle on Home.
+    let sharedRingRenderer: ThreeNS.WebGLRenderer | null = null;
+    let sharedRingScene: ThreeNS.Scene | null = null;
+    let camera: ThreeNS.PerspectiveCamera | null = null;
+    let degToRadFn: ((deg: number) => number) = (d) => (d * Math.PI) / 180;
+    const sharedRingGroups: ThreeNS.Group[] = [];
+
     backCanvas.width = 0;
     backCanvas.height = 0;
-    const sharedRingScene = new THREE.Scene();
-    const sharedRingGroups: THREE.Group[] = [];
 
-    cleanups.push(() => {
-      if (sharedRingRenderer) {
-        try {
-          sharedRingGroups.forEach((g) => {
-            g.children.forEach((child) => {
-              const pts = child as THREE.Points;
-              pts.geometry?.dispose();
-              (pts.material as THREE.Material)?.dispose();
-            });
-          });
-          sharedRingRenderer.dispose();
-        } catch {
-          // Ignore WebGL cleanup error
-        }
-      }
-    });
-
-    const camera = new THREE.PerspectiveCamera(40, 1, 1, 6000);
     const randn = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
 
     const RINGS = [
       { radius: 1.0, tiltX: 1.18, tiltZ: 0.38, speed: 0.14, count: Math.round(1100 * profile.ringParticleScale), spread: 0.035, thick: 0.03, colors: [[0.28, 0.98, 0.68], [0.18, 0.82, 0.56], [0.78, 1.0, 0.9]] },
       { radius: 1.38, tiltX: 1.02, tiltZ: -0.55, speed: -0.09, count: Math.round(1400 * profile.ringParticleScale), spread: 0.05, thick: 0.045, colors: [[0.22, 0.9, 0.62], [0.45, 1.0, 0.78], [0.16, 0.75, 0.52]] },
     ];
-
-    const ringData = RINGS.map((cfg) => {
-      const n = cfg.count;
-      const ang = new Float32Array(n), rad = new Float32Array(n), yy = new Float32Array(n);
-      const size = new Float32Array(n), phase = new Float32Array(n), col = new Float32Array(n * 3);
-      for (let i = 0; i < n; i++) {
-        ang[i] = Math.random() * Math.PI * 2;
-        rad[i] = 1 + randn() * cfg.spread;
-        yy[i] = randn() * cfg.thick;
-        const bright = Math.random() < 0.05;
-        size[i] = bright ? 4.5 + Math.random() * 3.5 : 1.1 + Math.random() * 1.8;
-        phase[i] = Math.random() * 6.28;
-        const c = cfg.colors[(Math.random() * cfg.colors.length) | 0];
-        const k = bright ? 0.92 : 0.48 + Math.random() * 0.32;
-        col.set([c[0] * k, c[1] * k, c[2] * k], i * 3);
-      }
-      return { cfg, ang, rad, yy, size, phase, col };
-    });
 
     const vert = `
       attribute float aAngle, aRadius, aY, aSize, aPhase;
@@ -3814,60 +3774,118 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
         gl_FragColor = vec4(vColor * a * vAlpha, a * vAlpha);
       }`;
 
-    if (sharedRingRenderer) {
-      ringData.forEach((rd) => {
-        const geo = new THREE.BufferGeometry();
-        const n = rd.ang.length;
-        geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-        geo.setAttribute('aAngle', new THREE.BufferAttribute(rd.ang, 1));
-        geo.setAttribute('aRadius', new THREE.BufferAttribute(rd.rad, 1));
-        geo.setAttribute('aY', new THREE.BufferAttribute(rd.yy, 1));
-        geo.setAttribute('aSize', new THREE.BufferAttribute(rd.size, 1));
-        geo.setAttribute('aPhase', new THREE.BufferAttribute(rd.phase, 1));
-        geo.setAttribute('aColor', new THREE.BufferAttribute(rd.col, 3));
-
-        const mat = new THREE.ShaderMaterial({
-          vertexShader: vert,
-          fragmentShader: frag,
-          uniforms: {
-            uTime: { value: 0 },
-            uSpeed: { value: rd.cfg.speed },
-            uPx: { value: sharedRingRenderer!.getPixelRatio() },
-            uSide: { value: 1 },
-            uKick: { value: 0 },
-          },
-          transparent: true,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending,
-        });
-
-        const pts = new THREE.Points(geo, mat);
-        pts.frustumCulled = false;
-        const group = new THREE.Group();
-        group.add(pts);
-        group.userData = { cfg: rd.cfg, mat };
-        sharedRingScene.add(group);
-        sharedRingGroups.push(group);
-      });
-
-      compileCosmicShadersHook = () => {
-        if (!sharedRingRenderer) return;
-        try {
-          sharedRingRenderer.compile(sharedRingScene, camera);
-        } catch {
-          // ignore
-        }
-      };
-    }
-
     function resizeRings() {
+      if (!camera) return;
       camera.aspect = vw / vh;
-      camera.position.z = vh / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      camera.position.z = vh / 2 / Math.tan(degToRadFn(camera.fov / 2));
       camera.updateProjectionMatrix();
       if (sharedRingRenderer) {
         sharedRingRenderer.setSize(vw, vh, false);
       }
     }
+
+    if (profile.isIOS) {
+      frontCanvas.width = 0;
+      frontCanvas.height = 0;
+    } else {
+      void import('three').then((THREE) => {
+        if (destroyed) return;
+        try {
+          sharedRingRenderer = new THREE.WebGLRenderer({
+            canvas: frontCanvas,
+            alpha: true,
+            antialias: false,
+            preserveDrawingBuffer: false,
+            powerPreference: profile.isMobile ? 'low-power' : 'high-performance',
+          });
+          sharedRingRenderer.setPixelRatio(Math.min(profile.maxDpr, 1.25));
+          sharedRingRenderer.setClearColor(0x000000, 0);
+        } catch {
+          sharedRingRenderer = null;
+          return;
+        }
+        sharedRingScene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(40, 1, 1, 6000);
+        degToRadFn = THREE.MathUtils.degToRad;
+
+        RINGS.forEach((cfg) => {
+          const n = cfg.count;
+          const ang = new Float32Array(n), rad = new Float32Array(n), yy = new Float32Array(n);
+          const size = new Float32Array(n), phase = new Float32Array(n), col = new Float32Array(n * 3);
+          for (let i = 0; i < n; i++) {
+            ang[i] = Math.random() * Math.PI * 2;
+            rad[i] = 1 + randn() * cfg.spread;
+            yy[i] = randn() * cfg.thick;
+            const bright = Math.random() < 0.05;
+            size[i] = bright ? 4.5 + Math.random() * 3.5 : 1.1 + Math.random() * 1.8;
+            phase[i] = Math.random() * 6.28;
+            const c = cfg.colors[(Math.random() * cfg.colors.length) | 0];
+            const k = bright ? 0.92 : 0.48 + Math.random() * 0.32;
+            col.set([c[0] * k, c[1] * k, c[2] * k], i * 3);
+          }
+
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+          geo.setAttribute('aAngle', new THREE.BufferAttribute(ang, 1));
+          geo.setAttribute('aRadius', new THREE.BufferAttribute(rad, 1));
+          geo.setAttribute('aY', new THREE.BufferAttribute(yy, 1));
+          geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+          geo.setAttribute('aPhase', new THREE.BufferAttribute(phase, 1));
+          geo.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+
+          const mat = new THREE.ShaderMaterial({
+            vertexShader: vert,
+            fragmentShader: frag,
+            uniforms: {
+              uTime: { value: 0 },
+              uSpeed: { value: cfg.speed },
+              uPx: { value: sharedRingRenderer!.getPixelRatio() },
+              uSide: { value: 1 },
+              uKick: { value: 0 },
+            },
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+          });
+
+          const pts = new THREE.Points(geo, mat);
+          pts.frustumCulled = false;
+          const group = new THREE.Group();
+          group.add(pts);
+          group.userData = { cfg, mat };
+          sharedRingScene!.add(group);
+          sharedRingGroups.push(group);
+        });
+
+        compileCosmicShadersHook = () => {
+          if (!sharedRingRenderer || !sharedRingScene || !camera) return;
+          try {
+            sharedRingRenderer.compile(sharedRingScene, camera);
+          } catch {
+            // ignore
+          }
+        };
+
+        resizeRings();
+      });
+    }
+
+    cleanups.push(() => {
+      if (sharedRingRenderer) {
+        try {
+          sharedRingGroups.forEach((g) => {
+            g.children.forEach((child) => {
+              const pts = child as ThreeNS.Points;
+              pts.geometry?.dispose();
+              (pts.material as ThreeNS.Material)?.dispose();
+            });
+          });
+          sharedRingRenderer.dispose();
+        } catch {
+          // Ignore WebGL cleanup error
+        }
+      }
+    });
 
     const phys = { x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0, kick: 0, grab: false, gx: 0, gy: 0 };
     const ptr = { x: -9999, y: -9999, px: -9999, py: -9999, vx: 0, vy: 0, down: false, touch: false, sx: 0, sy: 0 };
@@ -4810,7 +4828,7 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
       const ringCamY = isMobCosmic && !pointer.active ? 0.16 : 0.09;
       const ringCamX = isMobCosmic && !pointer.active ? 0.20 : 0.14;
 
-      if (sharedRingRenderer && ringsIn > 0.01) {
+      if (sharedRingRenderer && sharedRingScene && camera && ringsIn > 0.01) {
         const isLowEndRing =
           profile.perfTier !== 'high' || document.documentElement.classList.contains('low-end-device');
         const ringFps = isLowEndRing ? 30 : 45;
@@ -4822,7 +4840,7 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
               g.position.set(px, py, 0);
               g.scale.setScalar(base * c.radius);
               g.rotation.set(c.tiltX + camY * ringCamY + tiltX, camX * ringCamX + tiltY, c.tiltZ + (phys.r + mobCrystalFloatR) * 0.65);
-              const mat = g.userData.mat as THREE.ShaderMaterial;
+              const mat = g.userData.mat as ThreeNS.ShaderMaterial;
               mat.uniforms.uTime.value = time;
               mat.uniforms.uKick.value = phys.kick;
               mat.uniforms.uSide.value = 0;
@@ -7037,9 +7055,10 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
   if (skipPreloader) {
     mountHeroLogosImmediately();
     syncHudVisibility();
-    if (!cosmicShadersCompiled && compileCosmicShadersHook) {
+    const compileHook = compileCosmicShadersHook as (() => void) | null;
+    if (!cosmicShadersCompiled && compileHook) {
       cosmicShadersCompiled = true;
-      compileCosmicShadersHook();
+      compileHook();
     }
     ScrollTrigger.refresh();
   }

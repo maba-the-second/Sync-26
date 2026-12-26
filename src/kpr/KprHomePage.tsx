@@ -58,7 +58,12 @@ export function KprHomePage() {
   const registerLayoutMode = useRegisterLayoutMode();
   const engineRef = useRef<ReturnType<typeof initKprExperience> | null>(null);
   const hasMountedViewportRef = useRef(false);
-  const [arenasMounted, setArenasMounted] = useState<boolean>(() => !isMobileViewport);
+  const isIOSOrTouchDevice =
+    typeof navigator !== 'undefined' &&
+    (/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+  const deferArenasOnMobile = isMobileViewport || isIOSOrTouchDevice;
+  const [arenasMounted, setArenasMounted] = useState<boolean>(() => !deferArenasOnMobile);
   const [ipVisitBars, setIpVisitBars] = useState<number>(1);
   const [callSupportPhase, setCallSupportPhase] = useState<'idle' | 'active' | 'exiting'>('idle');
   const [callLogoOrigin, setCallLogoOrigin] = useState<{ x: number; y: number; scale: number }>({
@@ -244,10 +249,10 @@ export function KprHomePage() {
     };
   }, [isMobileViewport, section001Mode]);
 
-  // On mobile/iOS, defer mounting heavy Arenas scenes (Card1Mobile, MobileGamingParallax, RegMobile)
+  // On mobile/iOS (portrait, landscape, or iPad), defer mounting heavy Arenas scenes
   // until the user actually scrolls close to #arenas-section to prevent iOS Safari Jetsam OOM at boot.
   useEffect(() => {
-    if (!isMobileViewport) {
+    if (!deferArenasOnMobile) {
       setArenasMounted(true);
       return;
     }
@@ -268,7 +273,7 @@ export function KprHomePage() {
     );
     io.observe(target);
     return () => io.disconnect();
-  }, [isMobileViewport, arenasMounted]);
+  }, [deferArenasOnMobile, arenasMounted]);
 
   return (
     <>
