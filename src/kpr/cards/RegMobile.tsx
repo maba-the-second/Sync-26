@@ -1307,9 +1307,17 @@ export function RegMobile({ onRegisterClick }: RegMobileProps = {}) {
     let carousels: MobileFlexCarouselHandle[] = [];
     let carouselDisposeTimer = 0;
 
+    const isIOSDevice =
+      typeof navigator !== 'undefined' &&
+      (/iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+
     const mountCarousels = () => {
       window.clearTimeout(carouselDisposeTimer);
       carouselDisposeTimer = 0;
+      // On iOS, skip the 2 WebGL2 OGL carousels + 5 gifuct-js full-frame GIF decoders (~200 MB RAM/VRAM)
+      // to prevent mid-scroll iOS Safari Jetsam tab refreshes.
+      if (isIOSDevice) return;
       if (sharedGifPool) return;
       sharedGifPool = createSharedGifPool(SYNC_SLIDES, decoderBinRef.current, () => {
         carousels.forEach((c) => c.wake());
@@ -1619,7 +1627,7 @@ export function RegMobile({ onRegisterClick }: RegMobileProps = {}) {
       if (!isRunning()) return;
       width = root.clientWidth || 390;
       height = root.clientHeight || 844;
-      dpr = Math.min(window.devicePixelRatio || 1, 1.15);
+      dpr = isIOSDevice ? 0.6 : Math.min(window.devicePixelRatio || 1, 1.15);
 
       if (bgCanvas && bgCtx) {
         bgCanvas.width = Math.max(2, Math.round(width * dpr));

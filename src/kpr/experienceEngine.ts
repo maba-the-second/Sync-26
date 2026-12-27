@@ -3483,7 +3483,7 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
       };
       img.onload = () => {
         layer.ar = img.naturalHeight / img.naturalWidth;
-        if (i === 5) findCrystal(img);
+        if (i === 5 && !profile.isMobile && !profile.isIOS) findCrystal(img);
         resize();
       };
       el.appendChild(img);
@@ -4570,6 +4570,21 @@ export function initKprExperience(options: KprExperienceOptions = {}): KprExperi
       }
 
       const stageVisible = parseFloat(cosmicStageEl.style.opacity || '0') > 0.002;
+
+      // On mobile/iOS, hide offscreen Cosmic & Hero GPU layers once scrolled deep into Arenas
+      // so WebKit CoreAnimation can evict their backing stores and avoid mid-scroll Jetsam refreshes.
+      if (profile.isIOS || profile.isMobile) {
+        const pastCosmic = arenasRectTop <= -vh * 0.25 && !lockedAtCosmicBottom;
+        const desiredCosmicVis = pastCosmic ? 'hidden' : '';
+        if (cosmicStageEl.style.visibility !== desiredCosmicVis) {
+          cosmicStageEl.style.visibility = desiredCosmicVis;
+        }
+        const pastHero = sy > heroTrack.offsetTop + heroTrack.offsetHeight + vh * 0.35;
+        const desiredHeroVis = pastHero ? 'hidden' : '';
+        if (morphFrame.style.visibility !== desiredHeroVis) {
+          morphFrame.style.visibility = desiredHeroVis;
+        }
+      }
 
       // Pause live Cosmic WebGL + 6-layer mutations while the 3D card flip is active (arenasRectTop <= 1)
       // unless we are holding at the Cosmic bottom edge waiting for all layers to finish arriving

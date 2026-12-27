@@ -269,7 +269,7 @@ export function KprHomePage() {
           setArenasMounted(true);
         }
       },
-      { rootMargin: '600px 0px' }
+      { rootMargin: '120px 0px' }
     );
     io.observe(target);
     return () => io.disconnect();
